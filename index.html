@@ -11,12 +11,12 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr5">
+<meta name="wwd-standalone" content="c30-qr6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c30-qr5"></script>
-<script src="jsqr.js?v=c30-qr5"></script>
+<script src="config.js?v=c30-qr6"></script>
+<script src="jsqr.js?v=c30-qr6"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -202,7 +202,8 @@
   .dl-spin { flex:none; width:22px; height:22px; border:3px solid #e5e5ea; border-top-color:var(--brand); border-radius:50%; animation:dlspin .8s linear infinite; }
   @keyframes dlspin { to { transform:rotate(360deg); } }
   /* c30-qr2：QR code 掃描畫面 */
-  #qr-overlay video { width:min(320px, 86vw); max-height:55vh; background:#000; border-radius:16px; object-fit:cover; }
+  #qr-overlay video { width:min(320px, 86vw); height:calc(min(320px, 86vw) * 4 / 3); aspect-ratio:3 / 4; max-height:55vh; max-width:calc(55vh * 3 / 4); background:#000; border-radius:16px; object-fit:cover; }   /* c30-qr6：固定 3:4（寬:高），一打開就是完整大小；height＝舊版 iOS 沒有 aspect-ratio 時的備援；max-width 讓矮螢幕被 max-height 限高時仍維持 3:4 */
+  #gender-label, #gender-group { display:none !important; }   /* c30-qr6：第一次設定不再顯示性別（資料庫 Gender 欄不動） */
   #qr-overlay .qr-hint { min-height:28px; margin:16px 0 10px; font-size:18px; font-weight:700; text-align:center; }
   #qr-album-wrap { margin:4px 0 12px; }
   #qr-album-wrap label { display:inline-block; background:#fff; color:#1f4e79; border-radius:10px; padding:10px 16px; font-weight:800; cursor:pointer; }
@@ -311,8 +312,8 @@
     </div>
     <label class="f" for="emp-id" data-i18n="empId">工號</label>
     <input type="text" id="emp-id" maxlength="40" autocomplete="off">
-    <label class="f" id="gender-label" data-i18n="gender">性別</label>
-    <div class="types gender" id="gender-group" role="radiogroup" aria-labelledby="gender-label">
+    <label class="f" id="gender-label" data-i18n="gender" hidden>性別</label>
+    <div class="types gender" id="gender-group" role="radiogroup" aria-labelledby="gender-label" hidden>
       <button type="button" id="gender-m" data-gender="M" role="radio" aria-checked="false" data-i18n="genderM">男</button>
       <button type="button" id="gender-f" data-gender="F" role="radio" aria-checked="false" data-i18n="genderF">女</button>
     </div>
@@ -367,9 +368,9 @@
   </section>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
-  <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
+  <p class="resetrow"><button type="button" class="tiny" id="reset-btn" hidden data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c30-qr5 · 2026-12-16</footer>
+<footer id="appVersion"></footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -430,6 +431,9 @@
 <script>
 (function () {
   'use strict';
+  /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
+  var APP_VERSION_LABEL = '版本 c30-qr6 · 2026-12-16 22:37 CST';
+  (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
   /** 位置規則（伺服器注入，可用指令碼屬性改）：距離 − min(誤差, accuracyMaxM) ≤ radiusM 才通過。 */
@@ -925,17 +929,63 @@
     try { var s = sessionStorage.getItem(SESSION_LANG_KEY); if (I18N[s]) return s; } catch (e) {}
     return '';
   }
-  function readDeviceLang() {
-    var p = getProfile();
-    if (p && I18N[p.lang]) return p.lang;
+  /** c30-qr6：員工慣用語言順序：IndexedDB（wwd-clock / prefs / lang）→ localStorage（wwd-clock-lang，鏡像）→ 本機設定紀錄 → 資料庫 Lang（名單查詢／綁定回傳）→ 中文。 */
+  function deviceLangOrEmpty() {
+    if (I18N[state.idbLang]) return state.idbLang;
     var ls = lsGet(LANG_KEY);
     if (I18N[ls]) return ls;
-    return 'zh';
+    var p = getProfile();
+    if (p && I18N[p.lang]) return p.lang;
+    return '';
+  }
+  function readDeviceLang() {
+    return deviceLangOrEmpty() || (I18N[state.dbLang] ? state.dbLang : '') || 'zh';
   }
   function saveDeviceLang(lang) {
     lang = I18N[lang] ? lang : 'zh';
     try { lsSet(LANG_KEY, lang); } catch (e) {}
+    state.idbLang = lang; prefLangSave(lang);   // c30-qr6：同時寫 IndexedDB
     return lang;
+  }
+  /** c30-qr6：IndexedDB「wwd-clock」→ store「prefs」→ key「lang」。開一次、做完就關；失敗或 3 秒沒回 → 回 ''／false，不丟錯。 */
+  var PREF_DB = 'wwd-clock', PREF_OS = 'prefs', PREF_LANG_KEY = 'lang';
+  function prefTx(mode, fn) {
+    return new Promise(function (resolve) {
+      var idb = null; try { idb = window.indexedDB; } catch (e) { idb = null; }
+      if (!idb || typeof idb.open !== 'function') { resolve(null); return; }
+      var done = false, tm = setTimeout(function () { fin(null); }, 3000);
+      function fin(v) { if (done) return; done = true; clearTimeout(tm); resolve(v); }
+      try {
+        var rq = idb.open(PREF_DB, 1);
+        rq.onupgradeneeded = function () { try { var d0 = rq.result; if (!d0.objectStoreNames.contains(PREF_OS)) d0.createObjectStore(PREF_OS); } catch (e1) {} };
+        rq.onerror = function () { fin(null); };
+        rq.onsuccess = function () {
+          var db = rq.result, h = {};
+          try { db.onversionchange = function () { try { db.close(); } catch (e2) {} }; } catch (e3) {}
+          try {
+            var tx = db.transaction(PREF_OS, mode);
+            tx.oncomplete = function () { try { db.close(); } catch (e4) {} fin(h); };
+            tx.onerror = tx.onabort = function () { try { db.close(); } catch (e5) {} fin(null); };
+            fn(tx.objectStore(PREF_OS), h);
+          } catch (e6) { try { db.close(); } catch (e7) {} fin(null); }
+        };
+      } catch (e8) { fin(null); }
+    });
+  }
+  function prefLangLoad() {
+    return prefTx('readonly', function (st, h) { var g = st.get(PREF_LANG_KEY); g.onsuccess = function () { h.v = g.result; }; }).then(function (h) {
+      var v = h && typeof h.v === 'string' ? h.v : ''; return I18N[v] ? v : '';
+    });
+  }
+  function prefLangSave(lang) {
+    if (!I18N[lang]) return Promise.resolve(false);
+    return prefTx('readwrite', function (st) { st.put(lang, PREF_LANG_KEY); }).then(function (h) { return !!h; });
+  }
+  /** c30-qr6：名單查詢／綁定回傳資料庫 Lang 時：手機上還沒有任何慣用語言（IndexedDB、localStorage、設定紀錄都沒有）、這次也沒手動切換 → 用資料庫的語言當預設。 */
+  function adoptDbLang(lang) {
+    if (!I18N[lang]) return;
+    state.dbLang = lang;
+    if (!deviceLangOrEmpty() && !readSessionLang() && state.lang !== lang) applyLang(lang, 'boot');
   }
   /** how: 'device' = first-time setup (permanent default); 'session' or omitted = 中/EN/ES mid-session only (discarded on the next QR scan); 'boot' = apply, do not write. Do not write LANG_KEY on landing. */
   function applyLang(lang, how) {
@@ -955,11 +1005,16 @@
     if (state.histSheetOpen) paintHistSheet();
   }
   function syncDeviceLangFromEnroll() {
-    return enrollLoad().then(function (e) {
+    return prefLangLoad().then(function (il) {   // c30-qr6：先讀 IndexedDB 的慣用語言
+      state.idbLang = il || '';
+      return enrollLoad();
+    }).then(function (e) {
       var rec = validEnroll(e.rec) ? e.rec : null;
-      if (!rec || !I18N[rec.lang]) return rec;
-      if (lsGet(LANG_KEY) !== rec.lang) saveDeviceLang(rec.lang);
-      if (!readSessionLang() && state.lang !== rec.lang) applyLang(rec.lang, 'boot');
+      if (rec && I18N[rec.lang] && !state.idbLang && !I18N[lsGet(LANG_KEY)]) saveDeviceLang(rec.lang);
+      var want = deviceLangOrEmpty();
+      if (!want) return rec;
+      if (lsGet(LANG_KEY) !== want || state.idbLang !== want) saveDeviceLang(want);   // 鏡像：IndexedDB ↔ localStorage 一致（舊手機只有 localStorage → 補寫 IndexedDB）
+      if (!readSessionLang() && state.lang !== want) applyLang(want, 'boot');
       return rec;
     }, function () { return null; });
   }
@@ -3108,7 +3163,9 @@
     $('setup-card').hidden = stage !== 'form';
     $('face-card').hidden = stage !== 'face';
     $('punch-card').hidden = !(open && p);
-    $('redo-btn').hidden = !(open && p);
+    $('redo-btn').hidden = !(open && p && resetAllowed());   // c30-qr6：只有測試模式／測試網址才看得到
+    $('reset-btn').hidden = !resetAllowed();   // c30-qr6
+    if (!resetAllowed() && !state.resetBusy && !$('reset-modal').hidden) closeResetModal();   // c30-qr6：離開測試模式時順便關掉清除視窗
     if (p) {
       var nm = displayNames(p);
       $('who-last').textContent = nm.last; $('who-first').textContent = nm.first;
@@ -3183,14 +3240,13 @@
   function enrollPrecheck() {
     if ($('consent-check') && !getProfile() && !lsGet('wwd-clock-consent-v1') && !$('consent-check').checked) return t('needConsent');   // c30-nf2：同意框已移除
     if (!$('first-name').value.trim() || !$('last-name').value.trim() || !$('emp-id').value.trim()) return t('needFields');
-    if (state.formGender !== 'M' && state.formGender !== 'F') return t('needGender');
     return '';
   }
   function setBusy(b) { state.busy = b; paint(); }
 
   function profileFromForm() {
     return { v: 1, firstName: $('first-name').value.trim().slice(0, 30), lastName: $('last-name').value.trim().slice(0, 30),
-      employeeId: $('emp-id').value.trim().slice(0, 40), lang: $('lang-select').value || state.lang, gender: state.formGender === 'F' ? 'F' : 'M' };
+      employeeId: $('emp-id').value.trim().slice(0, 40), lang: $('lang-select').value || state.lang, gender: state.formGender === 'F' || state.formGender === 'M' ? state.formGender : '' };   // c30-qr6：表單不再選性別；只有名單查詢帶入 M/F 時才有值（後端本來就不用這個欄位）
   }
   
   function setFormGender(g) {
@@ -3538,7 +3594,7 @@
 
   
   function onRedo() {
-    if (state.busy) return false;
+    if (state.busy || !resetAllowed()) return false;   // c30-qr6
     if (!window.confirm(t('redoConfirm'))) return false;
     clearLocalDevice().then(function () {
       try { lsSet('wwd-clock-reenroll', '1'); } catch (e) {}
@@ -3788,6 +3844,7 @@
     $('first-name').value = emp.firstName || ''; $('last-name').value = emp.lastName || ''; $('emp-id').value = emp.employeeId || '';
     ['first-name', 'last-name', 'emp-id'].forEach(function (id) { $(id).readOnly = true; });
     if (emp.gender === 'M' || emp.gender === 'F') setFormGender(emp.gender);
+    adoptDbLang(emp.lang);   // c30-qr6
     state.bind = 'ok'; state.localReady = true; paint();
   }
   function bindWait(kind, title, text, retry) {
@@ -3830,6 +3887,7 @@
     return server('lookupBindEmployee', { store: STORE ? STORE.id : localStoreId(), employeeId: id, lang: state.lang }).then(function (res) {
       if (res && res.ok) {
         state.bindEmp = res; $('bind-step1').hidden = true; $('bind-step2').hidden = false;
+        adoptDbLang(res.lang);   // c30-qr6
         $('bind-who').textContent = t('bindWho', { name: res.name, id: res.employeeId }); bindSetMsg('');
       } else bindSetMsg((res && res.error) || t('sendFail'));
     }, function (err) { bindSetMsg((err && err.message) || t('netFail')); }).then(function () { state.bindBusy = false; });
@@ -3858,7 +3916,10 @@
     var m = $('reset-msg'); m.style.color = good ? '#14532d' : '';   // 成功 = 綠；失敗 = 預設的紅字
     $('reset-ok').hidden = true; $('reset-cancel').hidden = true; $('reset-done').hidden = false; $('reset-actions').className = 'row2 single';
   }
+  /** c30-qr6：清除手機資料（清除 indexDB、重新做第一次設定、?reset=1）只在測試模式或測試網址可用；一般模式看不到也觸發不了。 */
+  function resetAllowed() { return isTestMode() || isTestDomain(); }
   function openResetModal() {
+    if (!resetAllowed()) { try { $('reset-modal').hidden = true; } catch (e0) {} return; }
     $('reset-msg').textContent = ''; $('reset-msg').style.color = ''; $('reset-ok').hidden = false; $('reset-cancel').hidden = false; $('reset-done').hidden = true; $('reset-actions').className = 'row2'; $('reset-modal').hidden = false;
   }
   function closeResetModal() { $('reset-modal').hidden = true; }
@@ -3873,7 +3934,7 @@
   /** c26：任何手機都可以清除，沒有任何名單或測試模式條件。先盡力讓伺服器把這支手機的綁定改「停用」（失敗、被拒絕、沒網路都不擋），然後一定清本機資料（IndexedDB 整個資料庫＋相關 localStorage）。 */
   var RESET_SERVER_WAIT_MS = 8000;
   function runReset() {
-    if (state.resetBusy) return Promise.resolve();
+    if (state.resetBusy || !resetAllowed()) return Promise.resolve();   // c30-qr6
     state.resetBusy = true; $('reset-msg').style.color = '#335b80'; $('reset-msg').textContent = t('resetWorking');
     return deviceLoad().then(function (r) { return r && r.rec ? r.rec : null; }, function () { return null; }).then(function (rec) {
       if (!rec || !(STORE || (noStoreMode() && localStoreId()))) return { res: null, hadRec: !!rec };
@@ -4106,7 +4167,7 @@
 
   
   window.wwdClock_ = { describeFile: describe, buildPunchPayload: buildPunchPayload, buildEmployeePayload: buildEmployeePayload, distance: distance,
-    haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onRedo, onRedo: onRedo, getProfile: getProfile, applyLang: applyLang, readDeviceLang: readDeviceLang, readSessionLang: readSessionLang, saveDeviceLang: saveDeviceLang, SESSION_LANG_KEY: SESSION_LANG_KEY, LANG_KEY: LANG_KEY, syncDeviceLangFromEnroll: syncDeviceLangFromEnroll, renderLaunchSession: renderLaunchSession, sessionEmployeeLabel: sessionEmployeeLabel,
+    haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onRedo, onRedo: onRedo, getProfile: getProfile, applyLang: applyLang, resetAllowed: resetAllowed, prefLangLoad: prefLangLoad, prefLangSave: prefLangSave, runReset: runReset, openResetModal: openResetModal, APP_VERSION_LABEL: APP_VERSION_LABEL, readDeviceLang: readDeviceLang, readSessionLang: readSessionLang, saveDeviceLang: saveDeviceLang, SESSION_LANG_KEY: SESSION_LANG_KEY, LANG_KEY: LANG_KEY, syncDeviceLangFromEnroll: syncDeviceLangFromEnroll, renderLaunchSession: renderLaunchSession, sessionEmployeeLabel: sessionEmployeeLabel,
     MATCH_THRESHOLD: MATCH_THRESHOLD, GPS_RADIUS_M: GPS_RADIUS_M, I18N: I18N,
     initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, wipeLocalAll: wipeLocalAll, wipeModelCache: wipeModelCache, unloadEngine: unloadEngine, DL_CACHE: DL_CACHE, DL_PART_DB: DL_PART_DB, DL_KNOWN: DL_KNOWN, dl: dl, partLoad: partLoad, dlVerify: dlVerify, bindModelGate: bindModelGate, prefetchModels: prefetchModels, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
     isTestDomain: isTestDomain, TEST_DOMAIN_HOSTS: TEST_DOMAIN_HOSTS, applyPickedStore: applyPickedStore,
