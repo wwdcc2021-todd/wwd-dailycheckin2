@@ -11,11 +11,12 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-nf2">
+<meta name="wwd-standalone" content="c30-qr1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c30-nf2"></script>
+<script src="config.js?v=c30-qr1"></script>
+<script src="jsqr.js?v=c30-qr1"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -200,6 +201,12 @@
   .dl-prep[hidden] { display:none; }
   .dl-spin { flex:none; width:22px; height:22px; border:3px solid #e5e5ea; border-top-color:var(--brand); border-radius:50%; animation:dlspin .8s linear infinite; }
   @keyframes dlspin { to { transform:rotate(360deg); } }
+  /* c30-qr1：QR code 掃描畫面 */
+  #qr-overlay video { width:min(320px, 86vw); max-height:55vh; background:#000; border-radius:16px; object-fit:cover; }
+  #qr-overlay .qr-hint { min-height:28px; margin:16px 0 10px; font-size:18px; font-weight:700; text-align:center; }
+  #qr-album-wrap { margin:4px 0 12px; }
+  #qr-album-wrap label { display:inline-block; background:#fff; color:#1f4e79; border-radius:10px; padding:10px 16px; font-weight:800; cursor:pointer; }
+  #qr-album-wrap input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
 </style>
 </head>
 <body>
@@ -360,7 +367,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c30-nf2 · 2026-12-16</footer>
+<footer id="appVersion">版本 c30-qr1 · 2026-12-16</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -370,6 +377,12 @@
     <div id="hist-sheet-body"></div>
     <button type="button" class="btn sec" id="hist-sheet-close" data-i18n="histClose">關閉</button>
   </div>
+</div>
+<div class="scan" id="qr-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="qr-title">
+  <h2 id="qr-title" data-i18n="qrTitle">掃描店裡的 QR code</h2>
+  <video id="qr-video" playsinline muted autoplay></video>
+  <p class="qr-hint" id="qr-hint" aria-live="polite" data-i18n="qrHint">請把後鏡頭對準店裡的 QR code</p>
+  <button type="button" class="btn sec" id="qr-cancel" data-i18n="qrCancel">取消</button>
 </div>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
@@ -751,7 +764,8 @@
       notMe: '非本人，無法使用此手機打卡', notMeSub: '比對距離 {d}（門檻 {t}）',
       faceMissing: '這支手機沒有你的臉部資料，請重新完成第一次設定。',
       punchTitleIn: '上班打卡', punchTitleOut: '下班打卡', punchTitleWait: '今天已上班打卡', punchTitleDone: '今天已完成打卡',
-      scanInBtn: '上班打卡', scanOutBtn: '下班打卡', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
+      qrTitle: '掃描店裡的 QR code', qrHint: '請把後鏡頭對準店裡的 QR code', qrAlbum: '從相簿選擇 QR 圖片', qrAlbumHint: '測試模式：可以用後鏡頭掃描，或從相簿選擇 QR 圖片', qrInvalid: 'QR code 無效', qrMismatch: 'QR code 的店和 GPS 位置不符', qrNoCam: '無法開啟後鏡頭，無法掃描 QR code。', qrDenied: '相機權限被拒絕，無法掃描 QR code。請允許相機後再試。', qrNoCode: '這張圖片裡找不到 QR code，請換一張。', qrCancel: '取消',
+      scanInBtn: '掃碼上班', scanOutBtn: '掃碼下班', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
       waitNote: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', doneNote: '今天已完成：上班 {inT}，下班 {outT}。',
       offlineNote: '目前連不上伺服器，姓名顯示的是這支手機上存的資料。', redoBtn: '重新做第一次設定',
       redoConfirm: '會刪除這支手機上的員工資料、臉部資料和綁定紀錄，然後重新做第一次設定。確定嗎？', redoStart: '這支手機的資料已刪除，請重新做第一次設定。',
@@ -772,7 +786,8 @@
       notMe: 'Not the registered person. This phone cannot be used to clock in.', notMeSub: 'Match distance {d} (limit {t})',
       faceMissing: 'This phone has no face data for you. Please do the first-time setup again.',
       punchTitleIn: 'Check in', punchTitleOut: 'Check out', punchTitleWait: 'Checked in today', punchTitleDone: 'Done for today',
-      scanInBtn: 'Check in', scanOutBtn: 'Check out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
+      qrTitle: 'Scan the store QR code', qrHint: 'Point the rear camera at the store QR code', qrAlbum: 'Choose QR image from album', qrAlbumHint: 'Test mode: scan with the rear camera, or choose a QR image from the album', qrInvalid: 'Invalid QR code', qrMismatch: 'The QR code store does not match your GPS location', qrNoCam: 'Cannot open the rear camera, so the QR code cannot be scanned.', qrDenied: 'Camera permission was denied, so the QR code cannot be scanned. Please allow the camera and try again.', qrNoCode: 'No QR code was found in this image. Please choose another one.', qrCancel: 'Cancel',
+      scanInBtn: 'Scan to Clock In', scanOutBtn: 'Scan to Clock Out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
       waitNote: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', doneNote: 'Done for today: checked in {inT}, checked out {outT}.',
       offlineNote: 'Cannot reach the server right now. The name shown is the one saved on this phone.', redoBtn: 'Redo first-time setup',
       redoConfirm: 'This deletes the employee details, face data and binding record on this phone, then starts first-time setup again. Continue?', redoStart: 'Data on this phone deleted. Please do the first-time setup again.',
@@ -793,7 +808,8 @@
       notMe: 'No es la persona registrada. No se puede usar este teléfono para marcar.', notMeSub: 'Distancia {d} (límite {t})',
       faceMissing: 'Este teléfono no tiene sus datos faciales. Haga la primera configuración otra vez.',
       punchTitleIn: 'Marcar entrada', punchTitleOut: 'Marcar salida', punchTitleWait: 'Entrada marcada hoy', punchTitleDone: 'Listo por hoy',
-      scanInBtn: 'Entrada', scanOutBtn: 'Salida', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
+      qrTitle: 'Escanee el código QR de la tienda', qrHint: 'Apunte la cámara trasera al código QR de la tienda', qrAlbum: 'Elegir imagen QR del álbum', qrAlbumHint: 'Modo de prueba: escanee con la cámara trasera o elija una imagen QR del álbum', qrInvalid: 'Código QR no válido', qrMismatch: 'La tienda del código QR no coincide con su ubicación GPS', qrNoCam: 'No se puede abrir la cámara trasera, así que no se puede escanear el código QR.', qrDenied: 'Se negó el permiso de la cámara, así que no se puede escanear el código QR. Permita la cámara e inténtelo de nuevo.', qrNoCode: 'No se encontró ningún código QR en esta imagen. Elija otra.', qrCancel: 'Cancelar',
+      scanInBtn: 'Escanear para entrar', scanOutBtn: 'Escanear para salir', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
       waitNote: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', doneNote: 'Listo por hoy: entrada {inT}, salida {outT}.',
       offlineNote: 'No hay conexión con el servidor. El nombre mostrado es el guardado en este teléfono.', redoBtn: 'Repetir la primera configuración',
       redoConfirm: 'Se borrarán los datos del empleado, los datos faciales y el registro de vinculación de este teléfono, y se empezará de nuevo. ¿Continuar?', redoStart: 'Se borraron los datos de este teléfono. Haga la primera configuración otra vez.',
@@ -3099,6 +3115,173 @@
   var SCAN_BLOCK_KEYS = { blocked: 'fbScanBlocked', unsupported: 'fbScanUnsupported', denied: 'fbScanDenied', nocam: 'fbScanNoCam' };
 
   
+  /* ===== c30-qr1：掃碼上班／掃碼下班 =====
+     按大按鈕 → 先照原本流程做定位檢查 → 開後鏡頭掃 QR code → 掃到的 token 用 SHA-256 比對內建的雜湊表（頁面裡沒有原始 token）。
+     token 的店必須等於這個打卡頁的店（STORE，由網址 ?store= 決定，定位檢查就是對這家店做的）。相符才照原本方式送出打卡（method 'scan'）。
+     測試模式（沿用原本的測試模式：連點底部版號 5 下、輸入測試密碼）才另外提供「從相簿選擇 QR 圖片」。 */
+  var QR_STORE_HASHES = {
+    'd08cd6ec7c14da6b457cc43ef99e6770ed5f54c9fc97226a1aa951ca65ed0a41': { store_code: '002', store: 'lewisville2505' },
+    'c86cda842f3e8053cbcd10489ed91067579e74c32361e14ec95aa15f03a77cc3': { store_code: '003', store: 'plano1505' },
+    'ffbdb979368502d9ca1fcba9923281b71f906bfa01e4500769060b64197e66b6': { store_code: '004', store: 'fortworth3840' }
+  };
+  var qrSess = null;
+  function qrStopCamera(sess) {
+    if (!sess) return;
+    sess.loop = false;
+    if (sess.timer) { clearTimeout(sess.timer); sess.timer = null; }
+    var st = sess.stream; sess.stream = null;
+    if (st) { try { st.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
+    var v = $('qr-video');
+    if (v) { try { v.pause(); } catch (e2) {} try { v.srcObject = null; } catch (e3) {} }
+  }
+  function qrCloseOverlay() {
+    var ov = $('qr-overlay'); if (ov) ov.hidden = true;
+    var aw = $('qr-album-wrap'); if (aw && aw.parentNode) aw.parentNode.removeChild(aw);
+  }
+  function qrFinish(sess, result) {
+    if (!sess || sess.done) return;
+    sess.done = true; sess.result = result;
+    qrStopCamera(sess);
+    qrCloseOverlay();
+    if (qrSess === sess) qrSess = null;
+    var w = sess.waiters || []; sess.waiters = [];
+    w.forEach(function (fn) { fn(result); });
+  }
+  function qrWait(sess) {
+    if (!sess) return Promise.resolve({ cancelled: true });
+    if (sess.done) return Promise.resolve(sess.result);
+    return new Promise(function (resolve) { sess.waiters.push(resolve); });
+  }
+  function qrJsQR(img) {
+    if (typeof window.jsQR !== 'function' || !img) return '';
+    try { var r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' }); return r && r.data ? String(r.data) : ''; } catch (e) { return ''; }
+  }
+  function qrCanvasFor(src, w, h) {
+    var c = document.createElement('canvas'), max = 1000, k = Math.min(1, max / Math.max(w, h, 1));
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    return ctx.getImageData(0, 0, c.width, c.height);
+  }
+  function qrLoop(sess) {
+    var detector = null;
+    if (typeof window.BarcodeDetector === 'function') {
+      try { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+    }
+    function later() { if (sess.loop && !sess.done) sess.timer = setTimeout(tick, 180); }
+    function fallback(v) {
+      var text = '';
+      try { if (v.videoWidth && v.videoHeight) text = qrJsQR(qrCanvasFor(v, v.videoWidth, v.videoHeight)); } catch (e) { text = ''; }
+      if (text) { qrFinish(sess, { text: text }); return; }
+      later();
+    }
+    function tick() {
+      if (!sess.loop || sess.done) return;
+      var v = $('qr-video');
+      if (!v || v.readyState < 2 || !v.videoWidth) { later(); return; }
+      if (detector) {
+        detector.detect(v).then(function (codes) {
+          if (sess.done || !sess.loop) return;
+          if (codes && codes.length && codes[0].rawValue) { qrFinish(sess, { text: String(codes[0].rawValue) }); return; }
+          later();
+        }, function () { detector = null; if (!sess.done) fallback(v); });
+        return;
+      }
+      fallback(v);
+    }
+    later();
+  }
+  function qrDecodeFile(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var text = '';
+        function done(x) { try { URL.revokeObjectURL(url); } catch (e) {} resolve(x || ''); }
+        function viaJs() { try { text = qrJsQR(qrCanvasFor(img, img.naturalWidth, img.naturalHeight)); } catch (e) { text = ''; } done(text); }
+        if (typeof window.BarcodeDetector === 'function') {
+          var d = null; try { d = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { d = null; }
+          if (d) { d.detect(img).then(function (codes) { if (codes && codes.length && codes[0].rawValue) done(String(codes[0].rawValue)); else viaJs(); }, viaJs); return; }
+        }
+        viaJs();
+      };
+      img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} resolve(''); };
+      img.src = url;
+    });
+  }
+  function qrAddAlbum(sess) {
+    var wrap = document.createElement('div'); wrap.id = 'qr-album-wrap';
+    var lab = document.createElement('label'); lab.setAttribute('data-i18n', 'qrAlbum'); lab.textContent = t('qrAlbum');
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'qr-album';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; if (!f || sess.done) return;
+      qrDecodeFile(f).then(function (text) {
+        if (sess.done) return;
+        if (text) qrFinish(sess, { text: text });
+        else { var h = $('qr-hint'); if (h) h.textContent = t('qrNoCode'); }
+        try { inp.value = ''; } catch (e) {}
+      });
+    });
+    lab.appendChild(inp); wrap.appendChild(lab);
+    var ov = $('qr-overlay'); ov.insertBefore(wrap, $('qr-cancel'));
+  }
+  /** 在按鈕點擊裡同步呼叫：開掃描畫面，並立刻呼叫 getUserMedia（保住使用者手勢）。 */
+  function qrBegin() {
+    if (qrSess) qrFinish(qrSess, { cancelled: true });
+    var sess = { done: false, result: null, stream: null, loop: true, timer: null, waiters: [], camError: '' };
+    qrSess = sess;
+    var ov = $('qr-overlay'), test = isTestMode();
+    ov.hidden = false;
+    $('qr-title').textContent = t('qrTitle');
+    $('qr-hint').textContent = test ? t('qrAlbumHint') : t('qrHint');
+    $('qr-cancel').textContent = t('qrCancel');
+    if (test) qrAddAlbum(sess);
+    var md = navigator.mediaDevices, p = null;
+    if (md && md.getUserMedia) {
+      try { p = md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } }); } catch (e) { p = Promise.reject(e); }
+    }
+    if (!p) {
+      sess.camError = 'unsupported';
+      if (!test) qrFinish(sess, { error: 'unsupported' }); else $('qr-hint').textContent = t('qrNoCam') + ' ' + t('qrAlbum');
+      return sess;
+    }
+    p.then(function (stream) {
+      if (sess.done) { try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} return; }
+      sess.stream = stream;
+      var v = $('qr-video'); v.srcObject = stream; v.setAttribute('playsinline', ''); v.muted = true;
+      var pl = null; try { pl = v.play(); } catch (e2) {}
+      if (pl && pl.catch) pl.catch(function () {});
+      qrLoop(sess);
+    }, function (err) {
+      if (sess.done) return;
+      sess.camError = (err && err.name) || 'error';
+      if (!test) qrFinish(sess, { error: sess.camError });
+      else $('qr-hint').textContent = t(sess.camError === 'NotAllowedError' ? 'qrDenied' : 'qrNoCam') + ' ' + t('qrAlbum');
+    });
+    return sess;
+  }
+  function qrSha256Hex(text) {
+    if (!window.crypto || !crypto.subtle || typeof TextEncoder !== 'function') return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text))).then(function (buf) {
+      var a = new Uint8Array(buf), out = '';
+      for (var i = 0; i < a.length; i++) { var h = a[i].toString(16); out += h.length < 2 ? '0' + h : h; }
+      return out;
+    });
+  }
+  /** 回傳 { ok:true } / { ok:false, reason:'invalid'|'mismatch' }。不認得或已停用（例如 001）→ invalid。 */
+  function qrCheckToken(text) {
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return Promise.resolve({ ok: false, reason: 'invalid' });
+    return qrSha256Hex(s).then(function (hex) {
+      var hit = hex && Object.prototype.hasOwnProperty.call(QR_STORE_HASHES, hex) ? QR_STORE_HASHES[hex] : null;
+      if (!hit) return { ok: false, reason: 'invalid' };
+      if (!STORE || hit.store !== STORE.id) return { ok: false, reason: 'mismatch', store_code: hit.store_code };
+      return { ok: true, store: hit.store, store_code: hit.store_code };
+    }, function () { return { ok: false, reason: 'invalid' }; });
+  }
+  function qrShowFail(msg) {
+    var res = $('result'); res.className = 'result fail'; res.hidden = false; res.textContent = msg; setStatus('');
+  }
+
   function onScanPunch(type) {
     return punchWith(type, 'scan', function (p) {
       return Promise.resolve({ ok: true });   // checkin2 c30-nf：不掃臉、不比對，直接進入定位與送出
@@ -3146,6 +3329,7 @@
     if (vw.mode !== 'checkin' && vw.mode !== 'checkout') return Promise.resolve(null);   
     type = vw.mode === 'checkout' ? '下班' : '上班';
     var res = $('result'); res.hidden = true; $('dist-note').hidden = true;
+    var qr = (method === 'scan') ? qrBegin() : null;   // c30-qr1：同步開後鏡頭掃描畫面
     var label = type === '下班' ? t('clockOut') : t('clockIn');
     var v0;
     try { v0 = verify(p); } catch (e) { v0 = Promise.reject(e); }   // 同步呼叫，保住使用者手勢
@@ -3154,6 +3338,7 @@
       if (!v || !v.ok) {
         if (v && v.big) { res.className = 'result fail'; res.hidden = false; res.textContent = v.big; }
         if (v && v.dist != null && (isTestDomain() || isTestMode())) { var dn = $('dist-note'); dn.textContent = t('notMeSub', { d: v.dist.toFixed(2), t: MATCH_THRESHOLD.toFixed(2) }); dn.hidden = false; }   
+        if (qr) qrFinish(qr, { cancelled: true });
         setStatus((v && v.msg) || '');
         return null;
       }
@@ -3163,12 +3348,24 @@
       return ((isTestDomain() && state.storePicked) ? Promise.resolve({ code: 'manual', meters: null, fix: null }) : (tt ? Promise.resolve({ code: 'skipped', meters: null, fix: null }) : checkLocation())).then(function (loc) {
         state.lastLoc = loc;
         if (loc.code !== 'ok' && loc.code !== 'skipped' && loc.code !== 'manual') {
-          
+          if (qr) qrFinish(qr, { cancelled: true });   // c30-qr1：定位不通過就不掃碼、不打卡
           res.className = 'result fail'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outFail') : t('inFail'));
           setStatus(loc.code === 'far' ? t('locFar', { m: loc.meters, store: '五味鼎 ' + STORE.label, r: GPS_RADIUS_M }) : (loc.code === 'denied' ? t('locDenied') : t('locNoFix')));
           return null;
         }
+        if (qr) {   // c30-qr1：定位通過後，等掃到 QR code 並核對店別
+          return qrWait(qr).then(function (scan) {
+            if (!scan || scan.cancelled) { setStatus(''); return null; }
+            if (scan.error) { qrShowFail(t(scan.error === 'NotAllowedError' ? 'qrDenied' : 'qrNoCam')); return null; }
+            return qrCheckToken(scan.text).then(function (chk) {
+              if (!chk || !chk.ok) { qrShowFail(t(chk && chk.reason === 'mismatch' ? 'qrMismatch' : 'qrInvalid')); return null; }
+              return qrSubmit();
+            });
+          });
+        }
+        return qrSubmit();
+        function qrSubmit() {
         setStatus(t('sending'), 'info');
         var payload = buildPunchPayload(p, STORE.id, type, loc.code, tt, method);
         return server('submitClockPunch', payload).then(function (out) {
@@ -3182,8 +3379,9 @@
           setStatus(note, note ? 'ok' : '');
           return out;
         }, function () { setStatus(t('sendFail')); return null; });
+        }
       });
-    }).catch(function () { setStatus(t('faceFail')); return null; }).then(function (o) { setBusy(false); return o; });
+    }).catch(function () { if (qr) qrFinish(qr, { cancelled: true }); setStatus(t('faceFail')); return null; }).then(function (o) { if (qr && !qr.done) qrFinish(qr, { cancelled: true }); setBusy(false); return o; });
   }
 
   
@@ -3730,6 +3928,7 @@
     $('scan-btn').addEventListener('click', function () { onScanPunch(state.punchType || '上班'); });
     $('faceid-btn').addEventListener('click', function () { onFaceIdPunch(state.punchType || '上班'); });
     $('scan-cancel').addEventListener('click', function () { if (state.scanCancel) state.scanCancel(); });
+    if ($('qr-cancel')) $('qr-cancel').addEventListener('click', function () { if (qrSess) qrFinish(qrSess, { cancelled: true }); });   // c30-qr1
     $('face-start').addEventListener('click', function () { onEnrollScan(); });
     $('face-back').addEventListener('click', onFaceBack);
     $('redo-btn').addEventListener('click', onRedo);
