@@ -11,12 +11,12 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr1">
+<meta name="wwd-standalone" content="c30-qr2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c30-qr1"></script>
-<script src="jsqr.js?v=c30-qr1"></script>
+<script src="config.js?v=c30-qr2"></script>
+<script src="jsqr.js?v=c30-qr2"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -201,7 +201,7 @@
   .dl-prep[hidden] { display:none; }
   .dl-spin { flex:none; width:22px; height:22px; border:3px solid #e5e5ea; border-top-color:var(--brand); border-radius:50%; animation:dlspin .8s linear infinite; }
   @keyframes dlspin { to { transform:rotate(360deg); } }
-  /* c30-qr1：QR code 掃描畫面 */
+  /* c30-qr2：QR code 掃描畫面 */
   #qr-overlay video { width:min(320px, 86vw); max-height:55vh; background:#000; border-radius:16px; object-fit:cover; }
   #qr-overlay .qr-hint { min-height:28px; margin:16px 0 10px; font-size:18px; font-weight:700; text-align:center; }
   #qr-album-wrap { margin:4px 0 12px; }
@@ -367,7 +367,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c30-qr1 · 2026-12-16</footer>
+<footer id="appVersion">版本 c30-qr2 · 2026-12-16</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -764,7 +764,7 @@
       notMe: '非本人，無法使用此手機打卡', notMeSub: '比對距離 {d}（門檻 {t}）',
       faceMissing: '這支手機沒有你的臉部資料，請重新完成第一次設定。',
       punchTitleIn: '上班打卡', punchTitleOut: '下班打卡', punchTitleWait: '今天已上班打卡', punchTitleDone: '今天已完成打卡',
-      qrTitle: '掃描店裡的 QR code', qrHint: '請把後鏡頭對準店裡的 QR code', qrAlbum: '從相簿選擇 QR 圖片', qrAlbumHint: '測試模式：可以用後鏡頭掃描，或從相簿選擇 QR 圖片', qrInvalid: 'QR code 無效', qrMismatch: 'QR code 的店和 GPS 位置不符', qrNoCam: '無法開啟後鏡頭，無法掃描 QR code。', qrDenied: '相機權限被拒絕，無法掃描 QR code。請允許相機後再試。', qrNoCode: '這張圖片裡找不到 QR code，請換一張。', qrCancel: '取消',
+      qrTitle: '掃描店裡的 QR code', qrHint: '請把後鏡頭對準店裡的 QR code', qrAlbum: '從相簿選擇 QR 圖片', qrAlbumHint: '測試模式：可以用後鏡頭掃描，或從相簿選擇 QR 圖片', qrInvalid: 'QR code 無效', qrTimeout: '沒有及時掃到條碼', qrMismatch: 'QR code 的店和 GPS 位置不符', qrNoCam: '無法開啟後鏡頭，無法掃描 QR code。', qrDenied: '相機權限被拒絕，無法掃描 QR code。請允許相機後再試。', qrNoCode: '這張圖片裡找不到 QR code，請換一張。', qrCancel: '取消',
       scanInBtn: '掃碼上班', scanOutBtn: '掃碼下班', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
       waitNote: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', doneNote: '今天已完成：上班 {inT}，下班 {outT}。',
       offlineNote: '目前連不上伺服器，姓名顯示的是這支手機上存的資料。', redoBtn: '重新做第一次設定',
@@ -786,7 +786,7 @@
       notMe: 'Not the registered person. This phone cannot be used to clock in.', notMeSub: 'Match distance {d} (limit {t})',
       faceMissing: 'This phone has no face data for you. Please do the first-time setup again.',
       punchTitleIn: 'Check in', punchTitleOut: 'Check out', punchTitleWait: 'Checked in today', punchTitleDone: 'Done for today',
-      qrTitle: 'Scan the store QR code', qrHint: 'Point the rear camera at the store QR code', qrAlbum: 'Choose QR image from album', qrAlbumHint: 'Test mode: scan with the rear camera, or choose a QR image from the album', qrInvalid: 'Invalid QR code', qrMismatch: 'The QR code store does not match your GPS location', qrNoCam: 'Cannot open the rear camera, so the QR code cannot be scanned.', qrDenied: 'Camera permission was denied, so the QR code cannot be scanned. Please allow the camera and try again.', qrNoCode: 'No QR code was found in this image. Please choose another one.', qrCancel: 'Cancel',
+      qrTitle: 'Scan the store QR code', qrHint: 'Point the rear camera at the store QR code', qrAlbum: 'Choose QR image from album', qrAlbumHint: 'Test mode: scan with the rear camera, or choose a QR image from the album', qrInvalid: 'Invalid QR code', qrTimeout: 'The QR code was not scanned in time', qrMismatch: 'The QR code store does not match your GPS location', qrNoCam: 'Cannot open the rear camera, so the QR code cannot be scanned.', qrDenied: 'Camera permission was denied, so the QR code cannot be scanned. Please allow the camera and try again.', qrNoCode: 'No QR code was found in this image. Please choose another one.', qrCancel: 'Cancel',
       scanInBtn: 'Scan to Clock In', scanOutBtn: 'Scan to Clock Out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
       waitNote: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', doneNote: 'Done for today: checked in {inT}, checked out {outT}.',
       offlineNote: 'Cannot reach the server right now. The name shown is the one saved on this phone.', redoBtn: 'Redo first-time setup',
@@ -808,7 +808,7 @@
       notMe: 'No es la persona registrada. No se puede usar este teléfono para marcar.', notMeSub: 'Distancia {d} (límite {t})',
       faceMissing: 'Este teléfono no tiene sus datos faciales. Haga la primera configuración otra vez.',
       punchTitleIn: 'Marcar entrada', punchTitleOut: 'Marcar salida', punchTitleWait: 'Entrada marcada hoy', punchTitleDone: 'Listo por hoy',
-      qrTitle: 'Escanee el código QR de la tienda', qrHint: 'Apunte la cámara trasera al código QR de la tienda', qrAlbum: 'Elegir imagen QR del álbum', qrAlbumHint: 'Modo de prueba: escanee con la cámara trasera o elija una imagen QR del álbum', qrInvalid: 'Código QR no válido', qrMismatch: 'La tienda del código QR no coincide con su ubicación GPS', qrNoCam: 'No se puede abrir la cámara trasera, así que no se puede escanear el código QR.', qrDenied: 'Se negó el permiso de la cámara, así que no se puede escanear el código QR. Permita la cámara e inténtelo de nuevo.', qrNoCode: 'No se encontró ningún código QR en esta imagen. Elija otra.', qrCancel: 'Cancelar',
+      qrTitle: 'Escanee el código QR de la tienda', qrHint: 'Apunte la cámara trasera al código QR de la tienda', qrAlbum: 'Elegir imagen QR del álbum', qrAlbumHint: 'Modo de prueba: escanee con la cámara trasera o elija una imagen QR del álbum', qrInvalid: 'Código QR no válido', qrTimeout: 'No se escaneó el código QR a tiempo', qrMismatch: 'La tienda del código QR no coincide con su ubicación GPS', qrNoCam: 'No se puede abrir la cámara trasera, así que no se puede escanear el código QR.', qrDenied: 'Se negó el permiso de la cámara, así que no se puede escanear el código QR. Permita la cámara e inténtelo de nuevo.', qrNoCode: 'No se encontró ningún código QR en esta imagen. Elija otra.', qrCancel: 'Cancelar',
       scanInBtn: 'Escanear para entrar', scanOutBtn: 'Escanear para salir', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
       waitNote: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', doneNote: 'Listo por hoy: entrada {inT}, salida {outT}.',
       offlineNote: 'No hay conexión con el servidor. El nombre mostrado es el guardado en este teléfono.', redoBtn: 'Repetir la primera configuración',
@@ -3115,7 +3115,7 @@
   var SCAN_BLOCK_KEYS = { blocked: 'fbScanBlocked', unsupported: 'fbScanUnsupported', denied: 'fbScanDenied', nocam: 'fbScanNoCam' };
 
   
-  /* ===== c30-qr1：掃碼上班／掃碼下班 =====
+  /* ===== c30-qr2：掃碼上班／掃碼下班 =====
      按大按鈕 → 先照原本流程做定位檢查 → 開後鏡頭掃 QR code → 掃到的 token 用 SHA-256 比對內建的雜湊表（頁面裡沒有原始 token）。
      token 的店必須等於這個打卡頁的店（STORE，由網址 ?store= 決定，定位檢查就是對這家店做的）。相符才照原本方式送出打卡（method 'scan'）。
      測試模式（沿用原本的測試模式：連點底部版號 5 下、輸入測試密碼）才另外提供「從相簿選擇 QR 圖片」。 */
@@ -3129,6 +3129,7 @@
     if (!sess) return;
     sess.loop = false;
     if (sess.timer) { clearTimeout(sess.timer); sess.timer = null; }
+    if (sess.limitTimer) { clearTimeout(sess.limitTimer); sess.limitTimer = null; }
     var st = sess.stream; sess.stream = null;
     if (st) { try { st.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
     var v = $('qr-video');
@@ -3225,6 +3226,7 @@
     var ov = $('qr-overlay'); ov.insertBefore(wrap, $('qr-cancel'));
   }
   /** 在按鈕點擊裡同步呼叫：開掃描畫面，並立刻呼叫 getUserMedia（保住使用者手勢）。 */
+  var QR_SCAN_LIMIT_MS = 10000;
   function qrBegin() {
     if (qrSess) qrFinish(qrSess, { cancelled: true });
     var sess = { done: false, result: null, stream: null, loop: true, timer: null, waiters: [], camError: '' };
@@ -3250,6 +3252,7 @@
       var v = $('qr-video'); v.srcObject = stream; v.setAttribute('playsinline', ''); v.muted = true;
       var pl = null; try { pl = v.play(); } catch (e2) {}
       if (pl && pl.catch) pl.catch(function () {});
+      sess.limitTimer = setTimeout(function () { qrFinish(sess, { timeout: true }); }, QR_SCAN_LIMIT_MS);   // c30-qr2：10 秒沒掃到就關鏡頭
       qrLoop(sess);
     }, function (err) {
       if (sess.done) return;
@@ -3329,7 +3332,7 @@
     if (vw.mode !== 'checkin' && vw.mode !== 'checkout') return Promise.resolve(null);   
     type = vw.mode === 'checkout' ? '下班' : '上班';
     var res = $('result'); res.hidden = true; $('dist-note').hidden = true;
-    var qr = (method === 'scan') ? qrBegin() : null;   // c30-qr1：同步開後鏡頭掃描畫面
+    var qr = (method === 'scan') ? qrBegin() : null;   // c30-qr2：同步開後鏡頭掃描畫面
     var label = type === '下班' ? t('clockOut') : t('clockIn');
     var v0;
     try { v0 = verify(p); } catch (e) { v0 = Promise.reject(e); }   // 同步呼叫，保住使用者手勢
@@ -3348,14 +3351,15 @@
       return ((isTestDomain() && state.storePicked) ? Promise.resolve({ code: 'manual', meters: null, fix: null }) : (tt ? Promise.resolve({ code: 'skipped', meters: null, fix: null }) : checkLocation())).then(function (loc) {
         state.lastLoc = loc;
         if (loc.code !== 'ok' && loc.code !== 'skipped' && loc.code !== 'manual') {
-          if (qr) qrFinish(qr, { cancelled: true });   // c30-qr1：定位不通過就不掃碼、不打卡
+          if (qr) qrFinish(qr, { cancelled: true });   // c30-qr2：定位不通過就不掃碼、不打卡
           res.className = 'result fail'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outFail') : t('inFail'));
           setStatus(loc.code === 'far' ? t('locFar', { m: loc.meters, store: '五味鼎 ' + STORE.label, r: GPS_RADIUS_M }) : (loc.code === 'denied' ? t('locDenied') : t('locNoFix')));
           return null;
         }
-        if (qr) {   // c30-qr1：定位通過後，等掃到 QR code 並核對店別
+        if (qr) {   // c30-qr2：定位通過後，等掃到 QR code 並核對店別
           return qrWait(qr).then(function (scan) {
+            if (scan && scan.timeout) { qrShowFail(t('qrTimeout')); return null; }   // c30-qr2：逾時不打卡
             if (!scan || scan.cancelled) { setStatus(''); return null; }
             if (scan.error) { qrShowFail(t(scan.error === 'NotAllowedError' ? 'qrDenied' : 'qrNoCam')); return null; }
             return qrCheckToken(scan.text).then(function (chk) {
@@ -3928,7 +3932,7 @@
     $('scan-btn').addEventListener('click', function () { onScanPunch(state.punchType || '上班'); });
     $('faceid-btn').addEventListener('click', function () { onFaceIdPunch(state.punchType || '上班'); });
     $('scan-cancel').addEventListener('click', function () { if (state.scanCancel) state.scanCancel(); });
-    if ($('qr-cancel')) $('qr-cancel').addEventListener('click', function () { if (qrSess) qrFinish(qrSess, { cancelled: true }); });   // c30-qr1
+    if ($('qr-cancel')) $('qr-cancel').addEventListener('click', function () { if (qrSess) qrFinish(qrSess, { cancelled: true }); });   // c30-qr2
     $('face-start').addEventListener('click', function () { onEnrollScan(); });
     $('face-back').addEventListener('click', onFaceBack);
     $('redo-btn').addEventListener('click', onRedo);
