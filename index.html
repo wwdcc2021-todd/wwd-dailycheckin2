@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr7">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr7">
-<link rel="icon" href="favicon.ico?v=c30-qr7" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr7">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr7">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr7">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr7">
-<script src="config.js?v=c30-qr7"></script>
-<script src="jsqr.js?v=c30-qr7"></script>
+<meta name="wwd-standalone" content="c30-qr8">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr8">
+<link rel="icon" href="favicon.ico?v=c30-qr8" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr8">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr8">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr8">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr8">
+<script src="config.js?v=c30-qr8"></script>
+<script src="jsqr.js?v=c30-qr8"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -222,7 +222,7 @@
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr7" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr8" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -443,7 +443,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr7 · 2026-12-17 14:08 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr8 · 2026-12-17 15:24 CST';
   (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
@@ -509,13 +509,14 @@
   var FACEID_ENABLED = false;
   
   var BUSINESS_DAY_ROLLOVER_MIN = 240;
-  /** 下班打卡的開放時段（每店）。*** 暫定值，Todd 要確認 ***：目前程式和設定裡找不到任何打烊時間／營業時間，所以三家店先放同一個暫定值。 * from = 開始可以下班打卡的時間（America/Chicago 牆上時間）；to = 結束時間，空字串 = 營業日結束（04:00 換日）為止。 */
+  /** c30-qr8：移除晚上 20:00 才開放下班打卡的限制，改為正式模式上班打卡滿 5 分鐘後即可下班打卡（不限時段）；測試模式不受此限。 */
+  var CHECKOUT_MIN_AFTER_IN_MIN = 5;
   var STORE_CLOSING = {
-    plano1505: { from: '20:00', to: '' },
-    lewisville2505: { from: '20:00', to: '' },
-    fortworth3840: { from: '20:00', to: '' }
+    plano1505: { from: '', to: '' },
+    lewisville2505: { from: '', to: '' },
+    fortworth3840: { from: '', to: '' }
   };
-  var STORE_CLOSING_DEFAULT = { from: '20:00', to: '' };
+  var STORE_CLOSING_DEFAULT = { from: '', to: '' };
   /** 自研掃描參數。臉框位置用「鏡頭原始畫面」座標（前鏡頭 getUserMedia 畫面沒有左右翻轉）： * 臉在原始畫面左邊 = 人偏到自己的右邊 → 提示「請靠左」。MIRROR 設 true 可反過來（iPhone 實測後再定）。 */
   var SCAN = { minSize: 0.28, maxSize: 0.70, centerTolX: 0.13, centerTolY: 0.13, targetY: 0.45, maxMove: 0.05,
     needSteady: 3, samples: 5, maxSpread: 0.35, intervalMs: 120, timeoutMs: 25000, MIRROR: false,
@@ -860,7 +861,7 @@
       unknownNote: '為了避免重複或漏打，沒有確認前不能打卡。請確認網路後重新開啟本頁（會自動重試）。',
       openHint: '你有一筆 {at} 的上班卡還沒下班，請先打下班卡',
       punchTitleNoRec: '找不到你的上班紀錄', noRecordNote: '找不到你的上班紀錄，所以不能下班。', noRecordOther: '你今天的上班紀錄在另一家店，這家店找不到，所以不能下班。',
-      waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
+      waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請於 5 分鐘後重新掃 QR 碼或重新開啟本頁。' },
     en: { launchTitle: 'Wu Wei Din Clock-in System', recordTitle: 'Wu Wei Din Clock-in Record', sessType: 'Type', sessTime: 'Time', sessStore: 'Store', sessEmployee: 'Employee', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', launchExpired: 'Session expired', launchExpiredHint: 'To punch again, scan the store QR code again.', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', histBtn: 'Check Record', histClose: 'Close', histPeriod: '{from}–{to}', histTodayTitle: 'Today', histTestTag: 'Test', histHoursUnit: 'h',
       exitBtn: 'Exit / 離開', endedText: 'Session ended, you can close this page / 已結束，請關閉此頁',
       endedOkIn: '{id} checked in at {store} at {time}. Clock-in successful.', endedOkOut: '{id} checked out at {store} at {time}. Clock-out successful.', endedTestSuffix: ' ({tag})',
@@ -872,7 +873,7 @@
       unknownNote: 'To avoid a double or missed punch, you cannot punch until this is confirmed. Check your connection and reopen this page (it retries automatically).',
       openHint: 'You have a check-in from {at} with no check-out yet. Please check out first.',
       punchTitleNoRec: 'No check-in found', noRecordNote: 'No check-in was found for you, so check-out was refused.', noRecordOther: 'Your check-in today is at a different store, so this store cannot find it and check-out was refused.',
-      waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
+      waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page after 5 minutes.' },
     es: { launchTitle: 'Sistema de marcación Wu Wei Din', recordTitle: 'Registro de marcación Wu Wei Din', sessType: 'Tipo', sessTime: 'Hora', sessStore: 'Tienda', sessEmployee: 'Empleado', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', launchExpired: 'Sesión expirada', launchExpiredHint: 'Para marcar de nuevo, escanee otra vez el código QR de la tienda.', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb', histBtn: 'Ver registros', histClose: 'Cerrar', histPeriod: '{from}–{to}', histTodayTitle: 'Hoy', histTestTag: 'Prueba', histHoursUnit: 'h',
       exitBtn: 'Salir / Exit', endedText: 'Sesión terminada, puede cerrar esta página / Session ended, you can close this page',
       endedOkIn: '{id} marcó entrada en {store} a las {time} — entrada registrada.', endedOkOut: '{id} marcó salida en {store} a las {time} — salida registrada.', endedTestSuffix: ' ({tag})',
@@ -884,7 +885,7 @@
       unknownNote: 'Para evitar una marca doble u omitida, no puede marcar hasta confirmarlo. Revise su conexión y vuelva a abrir esta página (reintenta sola).',
       openHint: 'Tiene una entrada del {at} sin salida todavía. Marque primero la salida.',
       punchTitleNoRec: 'No se encontró su entrada', noRecordNote: 'No se encontró su entrada, por eso se rechazó la salida.', noRecordOther: 'Su entrada de hoy es en otra tienda; esta tienda no la encuentra y se rechazó la salida.',
-      waitNote2: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', confirmNote: 'Su entrada está guardada en el servidor. Para marcar salida, escanee el QR otra vez o abra esta página en el horario de cierre.' }
+      waitNote2: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', confirmNote: 'Su entrada está guardada en el servidor. Para marcar salida, escanee el QR otra vez o abra esta página después de 5 minutos.' }
   };
   Object.keys(C11_I18N).forEach(function (l) { Object.keys(C11_I18N[l]).forEach(function (k) { I18N[l][k] = C11_I18N[l][k]; }); });
   var C23_I18N = {
@@ -1653,10 +1654,28 @@
   
   function checkoutOpen(ms, storeId) {
     var c = STORE_CLOSING[storeId] || STORE_CLOSING_DEFAULT, roll = BUSINESS_DAY_ROLLOVER_MIN;
+    if (!c || !c.from) return { open: true, from: '' };
     var biz = (chicagoParts(ms).minOfDay - roll + 1440) % 1440;
     var fromBiz = (hmToMin(c.from) - roll + 1440) % 1440;
     var toBiz = c.to ? ((hmToMin(c.to) - roll + 1440) % 1440 || 1440) : 1440;
     return { open: biz >= fromBiz && biz < toBiz, from: c.from };
+  }
+  /** c30-qr8：上班打卡滿 CHECKOUT_MIN_AFTER_IN_MIN（5 分鐘）後即可下班打卡，回傳開放狀態與開放時間（HH:MM）。 */
+  function checkoutAfterCheckin(ms, ci) {
+    if (!ci || !ci.time) return { open: true, from: '' };
+    var tm = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(ci.time || '').trim());
+    if (!tm) return { open: true, from: '' };
+    var inH = Number(tm[1]), inM = Number(tm[2]), inS = Number(tm[3] || 0);
+    var np = chicagoParts(ms);
+    var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ci.date || np.date || '').trim());
+    var ndm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(np.date || '').trim());
+    var openTotalMin = (inH * 60 + inM + CHECKOUT_MIN_AFTER_IN_MIN) % 1440;
+    function z2(n) { return (n < 10 ? '0' : '') + n; }
+    var fromHM = z2(Math.floor(openTotalMin / 60)) + ':' + z2(openTotalMin % 60);
+    if (!dm || !ndm) return { open: true, from: fromHM };
+    var inUtc = Date.UTC(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), inH, inM, inS);
+    var nowUtc = Date.UTC(Number(ndm[1]), Number(ndm[2]) - 1, Number(ndm[3]), np.h, np.m, np.s);
+    return { open: (nowUtc - inUtc) >= CHECKOUT_MIN_AFTER_IN_MIN * 60 * 1000, from: fromHM };
   }
   // ---------- 今天的狀態一律來自伺服器（getTodayStatus 或打卡成功的回應）；手機上的 wwd-clock-last-v1 旗標不再決定畫面 ----------
   
@@ -1666,9 +1685,10 @@
   }
   
   function punchView(p) {
-    var key = todayLoadKey(p), w = checkoutOpen(nowMs(), ctxStoreId());
-    if (isTestMode()) w.open = true;   
+    var key = todayLoadKey(p);
     var td = state.todayFor === key ? state.today : null, mode, ci = null, co = null, work = null;
+    var w = (td && td.today === 'in') ? checkoutAfterCheckin(nowMs(), td.checkin) : { open: true, from: '' };
+    if (isTestMode()) w.open = true;
     if (state.refusal && state.refusalFor === key) mode = 'norecord';
     else if (state.completed && state.completed.key === key) { mode = 'done'; ci = state.completed.checkin; co = state.completed.checkout; work = state.completed.work; }
     else if (!td) mode = (state.todayErr && state.todayErrKey === key) ? 'unknown' : 'loading';
