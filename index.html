@@ -11,12 +11,12 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr3">
+<meta name="wwd-standalone" content="c30-qr4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c30-qr3"></script>
-<script src="jsqr.js?v=c30-qr3"></script>
+<script src="config.js?v=c30-qr4"></script>
+<script src="jsqr.js?v=c30-qr4"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -268,6 +268,8 @@
   <section class="card" id="store-pick-card" hidden>
     <h2 data-i18n="pickTitle">請選擇要打卡的店</h2>
     <p data-i18n="pickText">這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。</p>
+    <p class="sub" id="store-pick-hint" hidden></p>
+    <p class="bind-msg ok" id="store-pick-auto" role="status" hidden></p>
     <div class="store-picks" id="store-picks">
       <button type="button" data-store="plano1505" id="pick-plano1505">Plano 1505</button>
       <button type="button" data-store="lewisville2505" id="pick-lewisville2505">Lewisville 2505</button>
@@ -367,7 +369,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c30-qr3 · 2026-12-16</footer>
+<footer id="appVersion">版本 c30-qr4 · 2026-12-16</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -459,7 +461,7 @@
   }
   if (STANDALONE) STORE = storeFromUrl();
   /** c30-qr3：沒帶店別（裸網址或空的 ?store=）→ 店別由掃到的 QR code 決定。 */
-  function noStoreMode() { return STANDALONE && !isTestDomain() && STORE_PARAM === 'none'; }
+  function noStoreMode() { return false; }   // c30-qr4：qr3 的「沒帶店別」模式停用，改由選店畫面決定店別
   /** c30-qr3：沒帶店別時，掃碼前需要店別的呼叫（綁定檢查、今天狀態、紀錄）改用這支手機紀錄裡存的店別；沒有就回 ''。 */
   function localStoreId() {
     var c = [state.device && state.device.store, state.enroll && state.enroll.store], i, id;
@@ -519,7 +521,7 @@
       resetBtn: '清除 indexDB', resetTitle: '清除這支手機的資料', resetText: '要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的綁定與臉部資料會被刪除，這支手機上的臉部辨識模型也會刪除，下次掃臉時會重新下載，要重新綁定才能打卡。',
       resetCancel: '取消', resetOk: '清除', resetDone: 'OK', resetWorking: '清除中…', resetFailLocal: '清除沒有完成：這支手機上的資料沒有清乾淨。請按 OK，再重新按一次清除；還是不行請通知主管。', resetFailModel: '這支手機的打卡資料已清除，但臉部辨識模型的快取沒有清乾淨。下次掃臉可能還是用舊的模型。請按 OK；必要時再清除一次。', resetDoneLocal: '已清除這支手機上的本機資料。伺服器上的綁定這次沒有改成「停用」，請通知主管。',
       resetDoneBound: '已清除這支手機的資料，伺服器上的綁定已改成「停用」。請重新綁定。', resetDoneNone: '伺服器上這支手機沒有綁定任何員工；已清除這支手機上的本機資料。',
-      pickTitle: '請選擇要打卡的店', pickText: '這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。',
+      pickTitle: '請選擇要打卡的店', storePickTitle: '請選擇店別', storePickLocating: '正在用位置判斷店別…', storePickAuto: '已依位置選定：{store}', pickText: '這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。',
       pickChange: '更換店別', pickPending: '請先選擇要打卡的店',
       gateChecking: '正在確認你在店裡…', gateCheckingTitle: '確認位置', gatePromptTitle: '需要使用位置',
       gatePrompt: '這個打卡 App 只能在店裡使用。請允許使用位置，手機會確認你在 {store} 附近。位置只在這支手機上確認，不會上傳。',
@@ -594,7 +596,7 @@
       resetBtn: 'Clear indexDB', resetTitle: 'Clear this phone\'s data', resetText: 'Clear the check-in setup on this phone (binding data, name and ID, face setup) and have the server mark this phone\'s binding as disabled? This phone\'s binding and face data will be erased, the face-recognition model on this phone will also be deleted and will download again next time, and you must bind again to punch.',
       resetCancel: 'Cancel', resetOk: 'Clear', resetDone: 'OK', resetWorking: 'Clearing…', resetFailLocal: 'The clear did not finish: data on this phone was not fully erased. Tap OK and try clearing again; if it still fails, tell your manager.', resetFailModel: 'The check-in data on this phone was cleared, but the face-recognition model cache could not be fully deleted. The next scan may still use the old model. Tap OK; try clearing again if needed.', resetDoneLocal: 'Local data on this phone was cleared. The binding on the server could not be disabled this time. Please tell your manager.',
       resetDoneBound: 'This phone\'s data was cleared and the binding on the server is now disabled. Please bind again.', resetDoneNone: 'No employee is bound to this phone on the server. Local data on this phone was cleared.',
-      pickTitle: 'Choose the store to clock in', pickText: 'This test website does not check your location. Choose the store for this punch. The punch is saved to the real Check-in Record.',
+      pickTitle: 'Choose the store to clock in', storePickTitle: 'Choose your store', storePickLocating: 'Finding your store from your location…', storePickAuto: 'Selected from your location: {store}', pickText: 'This test website does not check your location. Choose the store for this punch. The punch is saved to the real Check-in Record.',
       pickChange: 'Change store', pickPending: 'Please choose a store first',
       gateChecking: 'Checking that you are in the store…', gateCheckingTitle: 'Checking location', gatePromptTitle: 'Location needed',
       gatePrompt: 'This clock-in app only works in the store. Please allow Location so this phone can confirm you are at {store}. Your location is checked on this phone only and is not uploaded.',
@@ -669,7 +671,7 @@
       resetBtn: 'Borrar indexDB', resetTitle: 'Borrar los datos de este teléfono', resetText: '¿Borrar la configuración de registro de este teléfono (vinculación, nombre y número, rostro) y desactivar la vinculación en el servidor? Se borrarán la vinculación y los datos del rostro de este teléfono, también se borrará el modelo de reconocimiento facial de este teléfono y se descargará de nuevo la próxima vez, y habrá que vincular de nuevo para registrar.',
       resetCancel: 'Cancelar', resetOk: 'Borrar', resetDone: 'OK', resetWorking: 'Borrando…', resetFailLocal: 'El borrado no terminó: los datos de este teléfono no se borraron por completo. Toque OK e intente de nuevo; si sigue fallando, avise a su gerente.', resetFailModel: 'Se borraron los datos de registro de este teléfono, pero no se pudo borrar por completo la caché del modelo de reconocimiento facial. El próximo escaneo puede seguir usando el modelo anterior. Toque OK; si hace falta, borre de nuevo.', resetDoneLocal: 'Se borraron los datos locales de este teléfono. No se pudo desactivar la vinculación en el servidor esta vez. Avise a su gerente.',
       resetDoneBound: 'Se borraron los datos de este teléfono y la vinculación en el servidor quedó desactivada. Vincule de nuevo.', resetDoneNone: 'Ningún empleado está vinculado a este teléfono en el servidor. Se borraron los datos locales del teléfono.',
-      pickTitle: 'Elija la tienda para registrar', pickText: 'Este sitio de prueba no comprueba la ubicación. Elija la tienda de este registro. El registro se guarda en el Check-in Record real.',
+      pickTitle: 'Elija la tienda para registrar', storePickTitle: 'Elija su tienda', storePickLocating: 'Buscando su tienda con su ubicación…', storePickAuto: 'Seleccionada según su ubicación: {store}', pickText: 'Este sitio de prueba no comprueba la ubicación. Elija la tienda de este registro. El registro se guarda en el Check-in Record real.',
       pickChange: 'Cambiar tienda', pickPending: 'Primero elija una tienda',
       gateChecking: 'Revisando que esté en la tienda…', gateCheckingTitle: 'Revisando ubicación', gatePromptTitle: 'Se necesita la ubicación',
       gatePrompt: 'Esta aplicación solo funciona en la tienda. Permita la ubicación para que este teléfono confirme que está en {store}. La ubicación se revisa solo en este teléfono y no se sube.',
@@ -887,7 +889,7 @@
 
   var DOC_TITLE0 = document.title;
   var state = { lang: 'zh', busy: false, engine: null, enginePromise: null, gate: '', lastLoc: null, scanning: false, faceIdSupport: '', env: null,
-    punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
+    punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false, storePick: false, storePickAuto: '', pickLauncher: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
     launcher: false, launched: false, inline: false, dead: false, histSheetOpen: false, launchExpired: false, launchExpireArmed: false, inlineArmed: false, expiredPunchAt: 0, sessionStart: 0, navType: '', today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
     justIn: '', completed: null, sessionPunch: null, sessionPunches: [], launchedAt: 0, launchResult: null, waiting: false, tabId: '', historyPending: null, histTimer: 0, refusal: false, refusalFor: '', tickTimer: null };
@@ -2642,6 +2644,7 @@
   }
   function geoAfterEntry() {
     if (isTestMode() || isTestDomain()) return;
+    if (state.storePick) { storePickOnGeo(); return; }   // c30-qr4：選店畫面
     if (noStoreMode() && !STORE) {   // 沒帶店別：只顯示／收起位置卡片，不改 state.gate（不擋按鈕）
       GEO.notice = GEO.status !== 'ok';
       if (GEO.notice) showGate(GEO.code === 'denied' ? 'denied' : 'fail');
@@ -2687,7 +2690,8 @@
     return geoRequest().then(function () { return STORE ? checkLocationFor(STORE) : geoWait().then(function () { return { code: GEO.status === 'ok' ? 'ok' : (GEO.code === 'denied' ? 'denied' : 'fail'), meters: null, fix: GEO.fix }; }); }).then(function (loc) {
       state.lastLoc = loc;
       if (isTestMode()) { state.gate = 'ok'; paint(); return loc; } 
-      if (loc.code === 'ok') { GEO.notice = false; state.gate = 'ok'; paint(); return loc; }   // checkin2 c30-nf：定位通過後不載入人臉模型
+      if (loc.code === 'ok') { GEO.notice = false; state.gate = 'ok'; paint(); if (state.storePick) storePickOnGeo(); return loc; }   // checkin2 c30-nf：定位通過後不載入人臉模型
+      if (state.storePick) { storePickOnGeo(); return loc; }   // c30-qr4
       if (noStoreMode() && !STORE) { GEO.notice = true; showGate(loc.code, loc); state.gate = 'ok'; paint(); return loc; }
       showGate(loc.code, loc);
       return loc;
@@ -2715,6 +2719,64 @@
         return loc;
       });
     });
+  }
+
+  /* ===== c30-qr4：網址沒帶店別（或空的 ?store=）→ 第一頁是選店畫面。
+     只用頁面打開時那一次定位（GEO），不另外發定位請求。定位結果只通過一家店 → 自動選；其他情況（定位中、被拒、失敗、不準、都不在範圍、同時在兩家範圍）→ 手動選。
+     選定後用 history.replaceState 在網址加上 ?store=<id>、設定 STORE，不重新載入（定位結果保留），之後完全照「網址帶了 ?store=」的流程。 ===== */
+  var STORE_PICK_ORDER = ['plano1505', 'lewisville2505', 'fortworth3840'];
+  var STORE_PICK_AUTO_MS = 1500;
+  function storePickNeeded() { return STANDALONE && !isTestDomain() && STORE_PARAM === 'none'; }
+  function storePickLabel(id) { return id === 'fortworth3840' ? 'Fort Worth 3840 NE Loop 820' : (STORES_LOCAL[id] ? STORES_LOCAL[id].label : id); }
+  function storePickBegin() {
+    state.storePick = true; state.storePickAuto = ''; state.pickLauncher = needLauncher();
+    state.launcher = false;
+    applyLang(readSessionLang() || readDeviceLang(), 'boot');
+    storePickOnGeo();
+    paint();
+  }
+  function storePickMatches() {
+    if (GEO.status !== 'ok' || !GEO.fix) return [];
+    var p = GEO.fix, acc = Number(p.accuracy);
+    if (!isFinite(acc) || acc < 0 || acc > GPS_ACCURACY_MAX_M) return [];   // 定位不準 → 手動選
+    return STORE_PICK_ORDER.filter(function (id) {
+      var st = STORES_LOCAL[id];
+      return !!st && locationPasses(haversineM(p.lat, p.lng, st.lat, st.lng), acc);
+    });
+  }
+  function storePickOnGeo() {
+    if (!state.storePick || state.storePickAuto) return;
+    if (isTestMode()) { GEO.notice = false; state.gate = 'ok'; paint(); return; }
+    if (GEO.status === 'ok') {
+      GEO.notice = false; state.gate = 'ok';
+      var hits = storePickMatches();
+      if (hits.length === 1) {
+        state.storePickAuto = hits[0]; paint();
+        setTimeout(function () { if (state.storePick && state.storePickAuto === hits[0]) chooseStore(hits[0]); }, STORE_PICK_AUTO_MS);
+        return;
+      }
+      paint(); return;
+    }
+    if (GEO.status === 'fail') { GEO.notice = true; showGate(GEO.code === 'denied' ? 'denied' : 'fail'); return; }   // 位置卡片（允許／重試），同 qr3
+    paint();
+  }
+  function chooseStore(id) {
+    var src = STORES_LOCAL[id];
+    if (!src || !state.storePick) return Promise.resolve(false);
+    STORE = { id: src.id, label: id === 'fortworth3840' ? 'Fort Worth 3840 NE Loop 820' : src.label, lat: src.lat, lng: src.lng };
+    STORE_PARAM = 'valid';
+    state.storePick = false; state.storePickAuto = ''; GEO.notice = false;
+    try {
+      var q = String(location.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^store(=|$)/.test(x); });
+      q.push('store=' + encodeURIComponent(id));
+      history.replaceState(history.state, '', location.pathname + '?' + q.join('&') + (location.hash || ''));
+    } catch (e) {}
+    if (state.pickLauncher) { state.pickLauncher = false; state.launcher = true; launcherRestore(); paint(); return Promise.resolve(true); }
+    state.gate = '';
+    paint();
+    startApp();
+    preloadEngine();
+    return Promise.resolve(true);
   }
 
   function applyPickedStore(id) {
@@ -3014,21 +3076,28 @@
       renderLaunchToday(stg === 'done' ? state.launchResult : null);
       if (stg === 'done') armLaunchExpiry();
       ['store-pick-card', 'bad-store-card', 'gate-card', 'bind-card', 'bind-wait-card', 'setup-card', 'face-card', 'punch-card'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
-      if (!isTestDomain() && !isTestMode() && (state.gate === 'denied' || state.gate === 'fail' || (noStoreMode() && GEO.notice))) $('gate-card').hidden = false;   // c30-qr3：在「開始打卡」畫面也要看得到位置卡片
+      if (!isTestDomain() && !isTestMode() && (state.gate === 'denied' || state.gate === 'fail')) $('gate-card').hidden = false;   // c30-qr3：在「開始打卡」畫面也要看得到位置卡片
       document.body.classList.remove('term'); $('testbar').hidden = true;
       return;
     }
     var testDom = isTestDomain();
-    var pickPending = testDom && !state.storePicked;
-    var badStore = !STORE && !testDom && !noStoreMode();   // c30-qr3：沒帶店別不再顯示「QR 碼不正確」
+    var pickPending = (testDom && !state.storePicked) || !!state.storePick;   // c30-qr4
+    var badStore = !STORE && !testDom && !noStoreMode() && !state.storePick;   // c30-qr4   // c30-qr3：沒帶店別不再顯示「QR 碼不正確」
     var p = getProfile();
     $('store-label').textContent = pickPending ? t('pickPending') : (STORE ? '五味鼎 ' + STORE.label : '');
     var gateOk = state.gate === 'ok' || (testDom && state.storePicked);
     $('testbar').hidden = !isTestMode();
     var pickCard = $('store-pick-card'); if (pickCard) pickCard.hidden = !pickPending;
+    if (state.storePick) {   // c30-qr4：選店畫面的標題、提示、自動選定訊息
+      var ph = pickCard.querySelector('h2'), pt = pickCard.querySelector('[data-i18n="pickText"]'), hn = $('store-pick-hint'), au = $('store-pick-auto');
+      if (ph) ph.textContent = t('storePickTitle');
+      if (pt) pt.hidden = true;
+      if (hn) { hn.hidden = !(GEO.status === 'idle' || GEO.status === 'pending') || isTestMode(); hn.textContent = t('storePickLocating'); }
+      if (au) { au.hidden = !state.storePickAuto; au.textContent = state.storePickAuto ? t('storePickAuto', { store: storePickLabel(state.storePickAuto) }) : ''; }
+    }
     var ch = $('store-change-btn'); if (ch) ch.hidden = !(testDom && state.storePicked && !pickPending);
     $('bad-store-card').hidden = !badStore || testDom;
-    $('gate-card').hidden = testDom || badStore || (noStoreMode() ? !GEO.notice : (gateOk || !state.gate));   // c30-qr3
+    $('gate-card').hidden = testDom || badStore || (state.storePick ? !(GEO.notice && (state.gate === 'denied' || state.gate === 'fail')) : (gateOk || !state.gate));   // c30-qr4
     var bs = state.bind, bindPending = !!bs && bs !== 'ok' && bs !== 'skip';   
     $('bind-card').hidden = badStore || !gateOk || bs !== 'need' || pickPending;
     $('bind-wait-card').hidden = badStore || !gateOk || pickPending || !(bs === 'checking' || bs === 'nostorage' || bs === 'error');
@@ -4023,7 +4092,7 @@
       state.storePicked = false; paint();
     });
     Array.prototype.forEach.call(document.querySelectorAll('#store-picks button'), function (b) {
-      b.addEventListener('click', function () { applyPickedStore(b.getAttribute('data-store')); });
+      b.addEventListener('click', function () { if (state.storePick) { chooseStore(b.getAttribute('data-store')); return; } applyPickedStore(b.getAttribute('data-store')); });
     });
     $('reset-btn').addEventListener('click', openResetModal);
     $('reset-cancel').addEventListener('click', closeResetModal);
@@ -4052,6 +4121,7 @@
     initialBlocks();
     probeFaceId();
     geoStartOnEntry();   // c30-qr3：一進頁面就定位一次（「開始打卡」畫面、主畫面 App 都一樣）
+    if (storePickNeeded()) { storePickBegin(); return; }   // c30-qr4：沒帶店別 → 先選店（取代「開始打卡」畫面）
     if (needLauncher()) { state.launcher = true; launcherRestore(); applyLang(readSessionLang() || readDeviceLang(), 'boot'); prefetchBoot(true); syncDeviceLangFromEnroll().then(function () { prefetchBoot(); }); return; }
     applyLang(readSessionLang() || readDeviceLang(), 'boot');
     prefetchBoot(true);   // 設定／模型的預取同步先送；綁定／今天狀態等語言同步後立刻送
