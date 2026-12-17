@@ -11,12 +11,12 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr2">
+<meta name="wwd-standalone" content="c30-qr3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c30-qr2"></script>
-<script src="jsqr.js?v=c30-qr2"></script>
+<script src="config.js?v=c30-qr3"></script>
+<script src="jsqr.js?v=c30-qr3"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -367,7 +367,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c30-qr2 · 2026-12-16</footer>
+<footer id="appVersion">版本 c30-qr3 · 2026-12-16</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -449,13 +449,24 @@
     lewisville2505: { id: 'lewisville2505', label: 'Lewisville 2505', lat: 33.0022266, lng: -96.9655853 },
     fortworth3840: { id: 'fortworth3840', label: 'Fort Worth 3840', lat: 32.8385931, lng: -97.2922975 }
   };
+  var STORE_PARAM = 'none';   // c30-qr3：'none'（沒帶或空的 ?store=）／'valid'／'invalid'
   function storeFromUrl() {
-    var m = String(location.search || '').match(/[?&]store=([^&#]*)/), id = '';
-    try { id = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')).trim().toLowerCase() : ''; } catch (e) { id = ''; }
+    var m = String(location.search || '').match(/[?&]store(?:=([^&#]*))?(?=&|#|$)/), id = '';
+    try { id = (m && m[1] != null) ? decodeURIComponent(m[1].replace(/\+/g, ' ')).trim().toLowerCase() : ''; } catch (e) { id = ''; }
     var s = Object.prototype.hasOwnProperty.call(STORES_LOCAL, id) ? STORES_LOCAL[id] : null;
+    STORE_PARAM = !m || !id ? 'none' : (s ? 'valid' : 'invalid');   // c30-qr3：空的 ?store= 當作沒帶
     return s ? { id: s.id, label: s.label, lat: s.lat, lng: s.lng } : null;
   }
   if (STANDALONE) STORE = storeFromUrl();
+  /** c30-qr3：沒帶店別（裸網址或空的 ?store=）→ 店別由掃到的 QR code 決定。 */
+  function noStoreMode() { return STANDALONE && !isTestDomain() && STORE_PARAM === 'none'; }
+  /** c30-qr3：沒帶店別時，掃碼前需要店別的呼叫（綁定檢查、今天狀態、紀錄）改用這支手機紀錄裡存的店別；沒有就回 ''。 */
+  function localStoreId() {
+    var c = [state.device && state.device.store, state.enroll && state.enroll.store], i, id;
+    for (i = 0; i < c.length; i++) { id = String(c[i] || '').trim().toLowerCase(); if (Object.prototype.hasOwnProperty.call(STORES_LOCAL, id)) return id; }
+    return '';
+  }
+  function ctxStoreId() { return STORE ? STORE.id : (noStoreMode() ? localStoreId() : ''); }
   /** 測試網址名單（Todd 尚未定案用哪一個；兩個都認）。本機測試可用 window.WWD_FORCE_TEST_DOMAIN_ = true。 */
   var TEST_DOMAIN_HOSTS = ['test.wuweidinchinesecuisine.com'];
   function isTestDomain() {
@@ -938,7 +949,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.langs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === state.lang); });
     var sel = $('lang-select'); if (sel) sel.value = state.lang;
     renderDl();
-    if (state.gate && state.gate !== 'ok' && STORE) showGate(state.gate, state.lastLoc); else paint();
+    if (state.gate && state.gate !== 'ok' && (STORE || noStoreMode())) showGate(state.gate, state.lastLoc); else paint();
     if (state.histSheetOpen) paintHistSheet();
   }
   function syncDeviceLangFromEnroll() {
@@ -1583,11 +1594,11 @@
   
   function todayLoadKey(p) {
     var lane = isTestMode() ? 'T' : (isTestDomain() && state.storePicked ? 'D' : 'P');
-    return [p ? p.employeeId : '', STORE ? STORE.id : '', lane, todayKey()].join('|');
+    return [p ? p.employeeId : '', ctxStoreId(), lane, todayKey()].join('|');
   }
   
   function punchView(p) {
-    var key = todayLoadKey(p), w = checkoutOpen(nowMs(), STORE ? STORE.id : '');
+    var key = todayLoadKey(p), w = checkoutOpen(nowMs(), ctxStoreId());
     if (isTestMode()) w.open = true;   
     var td = state.todayFor === key ? state.today : null, mode, ci = null, co = null, work = null;
     if (state.refusal && state.refusalFor === key) mode = 'norecord';
@@ -1609,20 +1620,24 @@
   
   function setLast(p, patch) {
     var cur = readJson(LAST_KEY) || {};
-    var rec = { type: patch.type || cur.type || '上班', day: todayKey(), employeeId: p.employeeId, store: STORE ? STORE.id : '', in: cur.in || '', out: cur.out || '' };
+    var rec = { type: patch.type || cur.type || '上班', day: todayKey(), employeeId: p.employeeId, store: ctxStoreId(), in: cur.in || '', out: cur.out || '' };
     if (patch.in != null) rec.in = patch.in;
     if (patch.out != null) rec.out = patch.out;
     try { lsSet(LAST_KEY, JSON.stringify(rec)); } catch (e) {}
   }
   
   function ensureToday(p) {
-    if (state.dead || !p || !STORE || state.todayLoading) return;
+    if (state.dead || !p || state.todayLoading) return;
+    if (!STORE && !(noStoreMode() && ctxStoreId())) {   // c30-qr3：沒帶店別又不知道這支手機的店 → 先當作「今天還沒打卡」（顯示掃碼上班）；打卡後用伺服器回的結果
+      if (noStoreMode()) { state.today = { ok: true, today: 'none' }; state.todayFor = todayLoadKey(p); state.todayErr = ''; state.todayErrKey = ''; }
+      return;
+    }
     var key = todayLoadKey(p);
     if (state.todayFor === key && (state.today || state.todayErr)) return;
     loadToday(p, key);
   }
   function todayPayload(p) {
-    var payload = { store: STORE.id, employeeId: p.employeeId, lang: state.lang }, tt = testToken();
+    var payload = { store: ctxStoreId(), employeeId: p.employeeId, lang: state.lang }, tt = testToken();
     if (tt) payload.testToken = String(tt);
     if (isTestDomain() && state.storePicked) payload.entry = 'test-domain';
     return payload;
@@ -1830,8 +1845,8 @@
   }
   function loadHistory(pub) {
     var dev = state.device && UUID_RE_PUNCH.test(String(state.device.deviceId || '')) ? String(state.device.deviceId) : '', p = getProfile();
-    if (!pub || !dev || !p || !STORE) { applyLoadedHistory(pub, { ok: false }); return Promise.resolve(); }
-    var payload = { store: STORE.id, employeeId: p.employeeId, deviceId: dev, lang: state.lang }, tt = testToken();
+    if (!pub || !dev || !p || !ctxStoreId()) { applyLoadedHistory(pub, { ok: false }); return Promise.resolve(); }
+    var payload = { store: ctxStoreId(), employeeId: p.employeeId, deviceId: dev, lang: state.lang }, tt = testToken();
     if (tt) payload.testToken = String(tt);
     if (isTestDomain() && state.storePicked) payload.entry = 'test-domain';
     var pr = Promise.resolve().then(function () { return STANDALONE ? apiCall('getMyPunchHistory', [payload], HISTORY_TIMEOUT_MS) : server('getMyPunchHistory', payload); })
@@ -2605,12 +2620,50 @@
     return (meters - Math.min(Math.max(Number(accuracy) || 0, 0), GPS_ACCURACY_MAX_M)) <= GPS_RADIUS_M;
   }
   
-  function checkLocation() {
-    return getPosition().then(function (p) {
-      var m = haversineM(p.lat, p.lng, STORE.lat, STORE.lng);
-      return { code: locationPasses(m, p.accuracy) ? 'ok' : 'far', meters: Math.round(m), fix: p };
-    }, function (e) { return { code: e && e.code === 1 ? 'denied' : 'fail', meters: null, fix: null }; });
+  /* ===== c30-qr3：頁面一打開就定位一次，結果存在記憶體（GEO），整個頁面期間共用（含「開始打卡」→ 打卡畫面）。
+     按掃碼上班／掃碼下班不再定位，只用這一次的結果；只有位置卡片的「允許使用位置／重試」可以再定位一次（新結果取代舊的）。 ===== */
+  var GEO = { status: 'idle', fix: null, at: 0, code: '', promise: null, seq: 0, notice: false };
+  function geoRequest() {
+    var seq = ++GEO.seq;
+    GEO.status = 'pending';
+    var pr = getPosition().then(function (p) {
+      if (seq === GEO.seq) { GEO.status = 'ok'; GEO.fix = p; GEO.at = Date.now(); GEO.code = 'ok'; }
+      return GEO;
+    }, function (e) {
+      if (seq === GEO.seq) { GEO.status = 'fail'; GEO.fix = null; GEO.at = Date.now(); GEO.code = (e && e.code === 1) ? 'denied' : 'fail'; }
+      return GEO;
+    });
+    GEO.promise = pr;
+    return pr;
   }
+  function geoStartOnEntry() {
+    if (!STANDALONE || isTestDomain() || isTestMode() || STORE_PARAM === 'invalid' || GEO.status !== 'idle') return;
+    geoRequest().then(function () { geoAfterEntry(); });
+  }
+  function geoAfterEntry() {
+    if (isTestMode() || isTestDomain()) return;
+    if (noStoreMode() && !STORE) {   // 沒帶店別：只顯示／收起位置卡片，不改 state.gate（不擋按鈕）
+      GEO.notice = GEO.status !== 'ok';
+      if (GEO.notice) showGate(GEO.code === 'denied' ? 'denied' : 'fail');
+      state.gate = 'ok'; paint();
+      return;
+    }
+    if (GEO.status !== 'ok') { showGate(GEO.code === 'denied' ? 'denied' : 'fail'); return; }   // 被拒或拿不到 → 顯示位置卡片（允許／重試）
+  }
+  /** 等頁面那一次定位（還在定位中就等同一個請求；不會另外發新的請求）。 */
+  function geoWait() {
+    if (GEO.promise) return GEO.promise;
+    return Promise.resolve(GEO);
+  }
+  function checkLocationFor(st) {
+    return geoWait().then(function () {
+      if (GEO.status !== 'ok' || !GEO.fix) return { code: GEO.code === 'denied' ? 'denied' : 'fail', meters: null, fix: null };
+      if (!st) return { code: 'fail', meters: null, fix: GEO.fix };
+      var p = GEO.fix, m = haversineM(p.lat, p.lng, st.lat, st.lng);
+      return { code: locationPasses(m, p.accuracy) ? 'ok' : 'far', meters: Math.round(m), fix: p };
+    });
+  }
+  function checkLocation() { return checkLocationFor(STORE); }
 
   
   function showGate(kind, loc) {
@@ -2622,36 +2675,46 @@
     btn.hidden = kind === 'checking';
     btn.textContent = kind === 'prompt' ? t('gateAllow') : t('gateRetry');
     if (kind === 'checking') { $('gate-title').textContent = t('gateCheckingTitle'); $('gate-text').textContent = t('gateChecking'); }
-    else if (kind === 'prompt') { $('gate-title').textContent = t('gatePromptTitle'); $('gate-text').textContent = t('gatePrompt', { store: '五味鼎 ' + STORE.label }); }
+    else if (kind === 'prompt') { $('gate-title').textContent = t('gatePromptTitle'); $('gate-text').textContent = t('gatePrompt', { store: STORE ? '五味鼎 ' + STORE.label : '' }); }
     else if (kind === 'denied') { $('gate-title').textContent = t('gateDeniedTitle'); $('gate-text').textContent = t('gateDeniedText'); }
     else if (kind === 'far') { $('gate-title').textContent = t('locWrong'); $('gate-text').textContent = t('locFar', { m: loc ? loc.meters : '?', store: '五味鼎 ' + STORE.label, r: GPS_RADIUS_M }); }
     else if (kind === 'fail') { $('gate-title').textContent = t('gateNoFixTitle'); $('gate-text').textContent = t('locNoFix'); }
     paint();
   }
+  /** c30-qr3：位置卡片的「允許使用位置／重試」：這是唯一會再發定位請求的地方；新結果取代頁面的定位結果。 */
   function runGateCheck() {
     showGate('checking');
-    return checkLocation().then(function (loc) {
+    return geoRequest().then(function () { return STORE ? checkLocationFor(STORE) : geoWait().then(function () { return { code: GEO.status === 'ok' ? 'ok' : (GEO.code === 'denied' ? 'denied' : 'fail'), meters: null, fix: GEO.fix }; }); }).then(function (loc) {
       state.lastLoc = loc;
       if (isTestMode()) { state.gate = 'ok'; paint(); return loc; } 
-      if (loc.code === 'ok') { state.gate = 'ok'; paint(); return loc; }   // checkin2 c30-nf：定位通過後不載入人臉模型
+      if (loc.code === 'ok') { GEO.notice = false; state.gate = 'ok'; paint(); return loc; }   // checkin2 c30-nf：定位通過後不載入人臉模型
+      if (noStoreMode() && !STORE) { GEO.notice = true; showGate(loc.code, loc); state.gate = 'ok'; paint(); return loc; }
       showGate(loc.code, loc);
       return loc;
     });
   }
   
+  /** c30-qr3：不再另外定位，只用頁面打開時那一次的結果（還在定位中就等它）。 */
   function startGate() {
     if (isTestDomain()) { state.gate = 'ok'; paint(); return Promise.resolve(); }
-    if (!STORE) { paint(); return Promise.resolve(); }
     if (isTestMode()) { state.gate = 'ok'; paint(); return Promise.resolve(); }   // checkin2 c30-nf：不載入人臉模型
-    var q = null;
-    try { if (navigator.permissions && navigator.permissions.query) q = navigator.permissions.query({ name: 'geolocation' }); } catch (e) { q = null; }
-    if (window.wwdClockPermissionOverride_) q = Promise.resolve({ state: window.wwdClockPermissionOverride_ });
-    if (!q) { showGate('prompt'); return Promise.resolve(); }
-    return q.then(function (st) {
-      if (st && st.state === 'granted') return runGateCheck();
-      if (st && st.state === 'denied') { showGate('denied'); return null; }
-      showGate('prompt'); return null;
-    }, function () { showGate('prompt'); return null; });
+    if (!STORE && !noStoreMode()) { paint(); return Promise.resolve(); }
+    if (GEO.status === 'idle' && GEO.promise == null) geoRequest();   // 打開時因測試模式沒定位 → 離開測試模式後補一次
+    if (noStoreMode()) {   // c30-qr3：沒帶店別 → 打開時沒有店可以比對，不擋按鈕；只有被拒／拿不到才顯示位置卡片
+      state.gate = 'ok'; paint();
+      return geoWait().then(function () { geoAfterEntry(); });
+    }
+    showGate('checking');
+    return geoWait().then(function () {
+      if (isTestMode()) { state.gate = 'ok'; paint(); return null; }
+      if (GEO.status !== 'ok') { var k = GEO.code === 'denied' ? 'denied' : 'fail'; showGate(k); return null; }
+      return checkLocationFor(STORE).then(function (loc) {
+        state.lastLoc = loc;
+        if (loc.code === 'ok') { state.gate = 'ok'; paint(); return loc; }
+        showGate(loc.code, loc);
+        return loc;
+      });
+    });
   }
 
   function applyPickedStore(id) {
@@ -2951,12 +3014,13 @@
       renderLaunchToday(stg === 'done' ? state.launchResult : null);
       if (stg === 'done') armLaunchExpiry();
       ['store-pick-card', 'bad-store-card', 'gate-card', 'bind-card', 'bind-wait-card', 'setup-card', 'face-card', 'punch-card'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
+      if (!isTestDomain() && !isTestMode() && (state.gate === 'denied' || state.gate === 'fail' || (noStoreMode() && GEO.notice))) $('gate-card').hidden = false;   // c30-qr3：在「開始打卡」畫面也要看得到位置卡片
       document.body.classList.remove('term'); $('testbar').hidden = true;
       return;
     }
     var testDom = isTestDomain();
     var pickPending = testDom && !state.storePicked;
-    var badStore = !STORE && !testDom;
+    var badStore = !STORE && !testDom && !noStoreMode();   // c30-qr3：沒帶店別不再顯示「QR 碼不正確」
     var p = getProfile();
     $('store-label').textContent = pickPending ? t('pickPending') : (STORE ? '五味鼎 ' + STORE.label : '');
     var gateOk = state.gate === 'ok' || (testDom && state.storePicked);
@@ -2964,7 +3028,7 @@
     var pickCard = $('store-pick-card'); if (pickCard) pickCard.hidden = !pickPending;
     var ch = $('store-change-btn'); if (ch) ch.hidden = !(testDom && state.storePicked && !pickPending);
     $('bad-store-card').hidden = !badStore || testDom;
-    $('gate-card').hidden = testDom || badStore || gateOk || !state.gate;
+    $('gate-card').hidden = testDom || badStore || (noStoreMode() ? !GEO.notice : (gateOk || !state.gate));   // c30-qr3
     var bs = state.bind, bindPending = !!bs && bs !== 'ok' && bs !== 'skip';   
     $('bind-card').hidden = badStore || !gateOk || bs !== 'need' || pickPending;
     $('bind-wait-card').hidden = badStore || !gateOk || pickPending || !(bs === 'checking' || bs === 'nostorage' || bs === 'error');
@@ -3065,7 +3129,7 @@
   function cartoonGender() { var p = getProfile(); return p && (p.gender === 'M' || p.gender === 'F') ? p.gender : ''; }
   
   function onSaveInfo() {
-    if (state.busy || !STORE || state.gate !== 'ok') return Promise.resolve();
+    if (state.busy || !(STORE || noStoreMode()) || state.gate !== 'ok') return Promise.resolve();
     var pre = enrollPrecheck(); if (pre) { setStatus(pre); return Promise.resolve(); }
     var pr = profileFromForm();   // checkin2 c30-nf：不掃臉，儲存後直接完成第一次設定
     state.punchType = '';
@@ -3078,7 +3142,7 @@
   function onFaceBack() { if (state.busy) return; state.pending = null; setStatus(''); paint(); }
   function onEnrollScan() {
     var pr = state.pending;
-    if (state.busy || !pr || !STORE || state.gate !== 'ok') return Promise.resolve(null);
+    if (state.busy || !pr || !(STORE || noStoreMode()) || state.gate !== 'ok') return Promise.resolve(null);
     var sp = scanFace();   // 一定要在 click 裡同步開始（iPhone 開鏡頭需要使用者手勢）
     setBusy(true); setStatus('');
     return sp.then(function (r) {
@@ -3094,7 +3158,7 @@
   }
   function finishEnroll(pr, descriptor) {
     var action = lsGet('wwd-clock-reenroll') ? 'reenroll' : 'new';
-    var rec = { v: 1, employeeId: pr.employeeId, firstName: pr.firstName, lastName: pr.lastName, lang: pr.lang, gender: pr.gender, store: STORE.id,
+    var rec = { v: 1, employeeId: pr.employeeId, firstName: pr.firstName, lastName: pr.lastName, lang: pr.lang, gender: pr.gender, store: STORE ? STORE.id : localStoreId(),
       enrolledAt: nowText(), threshold: MATCH_THRESHOLD, face: { descriptor: descriptor, at: nowText(), threshold: MATCH_THRESHOLD } };
     return enrollSave(rec).then(function () {
       state.enroll = rec; state.pending = null;
@@ -3104,7 +3168,7 @@
       try { sessionStorage.removeItem(SESSION_LANG_KEY); } catch (e2) {}
       if (rec.lang && rec.lang !== state.lang) applyLang(rec.lang, 'boot');
       paint();
-      return server('registerEmployee', buildEmployeePayload(rec, STORE.id, action, testToken())).then(function (res) {
+      return server('registerEmployee', buildEmployeePayload(rec, STORE ? STORE.id : localStoreId(), action, testToken())).then(function (res) {
         if (res && res.code === 'TEST_TOKEN_INVALID') { testExpired(); return rec; }
         if (res && res.ok) setStatus(t('setupDone'), 'ok'); else setStatus(t('setupServerFail', { e: (res && res.error) || '' }));
         return rec;
@@ -3277,6 +3341,7 @@
     return qrSha256Hex(s).then(function (hex) {
       var hit = hex && Object.prototype.hasOwnProperty.call(QR_STORE_HASHES, hex) ? QR_STORE_HASHES[hex] : null;
       if (!hit) return { ok: false, reason: 'invalid' };
+      if (!STORE && noStoreMode()) return { ok: true, store: hit.store, store_code: hit.store_code };   // c30-qr3：沒帶店別 → 任何使用中的店都可以，店別由 QR code 決定
       if (!STORE || hit.store !== STORE.id) return { ok: false, reason: 'mismatch', store_code: hit.store_code };
       return { ok: true, store: hit.store, store_code: hit.store_code };
     }, function () { return { ok: false, reason: 'invalid' }; });
@@ -3327,7 +3392,7 @@
   
   function punchWith(type, method, verify) {
     var p = getProfile();
-    if (state.dead || state.launcher || state.busy || !STORE || !p || state.gate !== 'ok') return Promise.resolve(null);
+    if (state.dead || state.launcher || state.busy || !(STORE || noStoreMode()) || !p || state.gate !== 'ok') return Promise.resolve(null);
     var vw = punchView(p);
     if (vw.mode !== 'checkin' && vw.mode !== 'checkout') return Promise.resolve(null);   
     type = vw.mode === 'checkout' ? '下班' : '上班';
@@ -3348,25 +3413,34 @@
       var note = v.note || '';
       setStatus(t('locating'), 'info');
       var tt = testToken();
-      return ((isTestDomain() && state.storePicked) ? Promise.resolve({ code: 'manual', meters: null, fix: null }) : (tt ? Promise.resolve({ code: 'skipped', meters: null, fix: null }) : checkLocation())).then(function (loc) {
+      var noGps = (isTestDomain() && state.storePicked) || !!tt;
+      // c30-qr3：按下按鈕只開鏡頭，不再定位。先掃 QR code、核對店別，再用「頁面打開時那一次」的定位結果比對該店。
+      var scanned = qr ? qrWait(qr).then(function (scan) {
+        if (scan && scan.timeout) { qrShowFail(t('qrTimeout')); return null; }   // c30-qr2：逾時不打卡
+        if (!scan || scan.cancelled) { setStatus(''); return null; }
+        if (scan.error) { qrShowFail(t(scan.error === 'NotAllowedError' ? 'qrDenied' : 'qrNoCam')); return null; }
+        return qrCheckToken(scan.text).then(function (chk) {
+          if (!chk || !chk.ok) { qrShowFail(t(chk && chk.reason === 'mismatch' ? 'qrMismatch' : 'qrInvalid')); return null; }
+          if (!STORE && noStoreMode()) {   // c30-qr3：店別由 QR code 決定（等同網址帶了這家店的 ?store=）
+            var src = STORES_LOCAL[chk.store];
+            if (!src) { qrShowFail(t('qrInvalid')); return null; }
+            STORE = { id: src.id, label: src.id === 'fortworth3840' ? 'Fort Worth 3840 NE Loop 820' : src.label, lat: src.lat, lng: src.lng };
+            state.qrStoreSet = true;
+          }
+          return true;
+        });
+      }) : Promise.resolve(true);
+      return scanned.then(function (go) {
+        if (!go) return null;
+        if (!noGps) setStatus(t('locating'), 'info');
+        return (noGps ? Promise.resolve({ code: tt ? 'skipped' : 'manual', meters: null, fix: null }) : checkLocationFor(STORE)).then(function (loc) {
         state.lastLoc = loc;
         if (loc.code !== 'ok' && loc.code !== 'skipped' && loc.code !== 'manual') {
-          if (qr) qrFinish(qr, { cancelled: true });   // c30-qr2：定位不通過就不掃碼、不打卡
           res.className = 'result fail'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outFail') : t('inFail'));
-          setStatus(loc.code === 'far' ? t('locFar', { m: loc.meters, store: '五味鼎 ' + STORE.label, r: GPS_RADIUS_M }) : (loc.code === 'denied' ? t('locDenied') : t('locNoFix')));
+          setStatus(loc.code === 'far' ? t('locFar', { m: loc.meters, store: STORE ? '五味鼎 ' + STORE.label : '', r: GPS_RADIUS_M }) : (loc.code === 'denied' ? t('locDenied') : t('locNoFix')));
+          if (loc.code !== 'far') { showGate(loc.code === 'denied' ? 'denied' : 'fail'); if (noStoreMode()) { GEO.notice = true; state.gate = 'ok'; paint(); } }   // c30-qr3：沒有可用的定位 → 顯示位置卡片，只有它的按鈕可以再定位
           return null;
-        }
-        if (qr) {   // c30-qr2：定位通過後，等掃到 QR code 並核對店別
-          return qrWait(qr).then(function (scan) {
-            if (scan && scan.timeout) { qrShowFail(t('qrTimeout')); return null; }   // c30-qr2：逾時不打卡
-            if (!scan || scan.cancelled) { setStatus(''); return null; }
-            if (scan.error) { qrShowFail(t(scan.error === 'NotAllowedError' ? 'qrDenied' : 'qrNoCam')); return null; }
-            return qrCheckToken(scan.text).then(function (chk) {
-              if (!chk || !chk.ok) { qrShowFail(t(chk && chk.reason === 'mismatch' ? 'qrMismatch' : 'qrInvalid')); return null; }
-              return qrSubmit();
-            });
-          });
         }
         return qrSubmit();
         function qrSubmit() {
@@ -3384,6 +3458,7 @@
           return out;
         }, function () { setStatus(t('sendFail')); return null; });
         }
+        });
       });
     }).catch(function () { if (qr) qrFinish(qr, { cancelled: true }); setStatus(t('faceFail')); return null; }).then(function (o) { if (qr && !qr.done) qrFinish(qr, { cancelled: true }); setBusy(false); return o; });
   }
@@ -3648,12 +3723,13 @@
   
   function initBinding() {
     state.localReady = false;
-    if (!STORE) { state.bind = 'skip'; state.localReady = true; paint(); return Promise.resolve('skip'); }
-    var needBind = !!BIND_STORE_IDS[STORE.id] && STANDALONE;
+    if (!STORE && !noStoreMode()) { state.bind = 'skip'; state.localReady = true; paint(); return Promise.resolve('skip'); }
+    var needBind = noStoreMode() ? STANDALONE : (!!BIND_STORE_IDS[STORE.id] && STANDALONE);   // c30-qr3：沒帶店別時，讀到本機紀錄後再用紀錄裡的店別判斷
     if (needBind) bindWait('checking', t('bindChecking'), t('bindCheckingText'), false);
     return localLoad().then(function (r) {
       if (r.error) { state.localReady = true; bindWait('nostorage', t('bindNoStorageTitle'), t('bindNoStorage'), false); return 'nostorage'; }
       state.device = r.rec; state.enroll = r.enroll; state.offline = false;
+      if (noStoreMode()) needBind = !!BIND_STORE_IDS[localStoreId()];
       if (!needBind) { state.bind = 'skip'; state.localReady = true; paint(); return 'skip'; }
       var complete = !!(r.enroll && r.rec && r.rec.employeeId === r.enroll.employeeId);
       function backToSetup(notice) {
@@ -3664,7 +3740,7 @@
         });
       }
       if (!complete) return backToSetup((r.rec || r.hadEnroll || r.leftovers) ? t('setupIncomplete') : '');
-      return server('getDeviceBinding', { store: STORE.id, deviceId: r.rec.deviceId, lang: state.lang }).then(function (res) {
+      return server('getDeviceBinding', { store: STORE ? STORE.id : localStoreId(), deviceId: r.rec.deviceId, lang: state.lang }).then(function (res) {
         if (res && res.ok && res.bound) { applyBound(res); return 'ok'; }
         if (res && res.ok) return backToSetup(res.error || t('bindStale'));   
         state.localReady = true; bindWait('error', t('bindErrTitle'), (res && res.error) || t('netFail'), true); return 'error';
@@ -3678,7 +3754,7 @@
     var id = $('bind-id').value.trim();
     if (!id) { bindSetMsg(t('bindNeedId')); return Promise.resolve(); }
     state.bindBusy = true; bindSetMsg(t('sending'), 'ok'); $('bind-notice').textContent = '';
-    return server('lookupBindEmployee', { store: STORE.id, employeeId: id, lang: state.lang }).then(function (res) {
+    return server('lookupBindEmployee', { store: STORE ? STORE.id : localStoreId(), employeeId: id, lang: state.lang }).then(function (res) {
       if (res && res.ok) {
         state.bindEmp = res; $('bind-step1').hidden = true; $('bind-step2').hidden = false;
         $('bind-who').textContent = t('bindWho', { name: res.name, id: res.employeeId }); bindSetMsg('');
@@ -3690,11 +3766,11 @@
     state.bindBusy = true; bindSetMsg(t('sending'), 'ok');
     if (!state.pendingDeviceId) state.pendingDeviceId = (state.device && state.device.deviceId) || newUuid();
     var emp = state.bindEmp;
-    var payload = { store: STORE.id, employeeId: emp.employeeId, deviceId: state.pendingDeviceId, userAgent: String(navigator.userAgent || '').slice(0, 120),
+    var payload = { store: STORE ? STORE.id : localStoreId(), employeeId: emp.employeeId, deviceId: state.pendingDeviceId, userAgent: String(navigator.userAgent || '').slice(0, 120),
       staffNote: $('bind-staff').value.trim().slice(0, 30), lang: state.lang };
     return server('bindDevice', payload).then(function (res) {
       if (!(res && res.ok && res.bound)) { bindSetMsg((res && res.error) || t('sendFail')); return; }
-      var rec = { v: 1, deviceId: payload.deviceId, employeeId: res.employeeId, name: res.name, store: STORE.id, boundAt: res.time || nowText() };
+      var rec = { v: 1, deviceId: payload.deviceId, employeeId: res.employeeId, name: res.name, store: STORE ? STORE.id : localStoreId(), boundAt: res.time || nowText() };
       return deviceSave(rec).then(function () {
         state.device = rec; state.pendingDeviceId = ''; applyBound(res); setStatus(t('bindDone', { name: res.name }), 'ok');
         if (STANDALONE) state.bindGateP = bindModelGate();   // c29
@@ -3727,9 +3803,9 @@
     if (state.resetBusy) return Promise.resolve();
     state.resetBusy = true; $('reset-msg').style.color = '#335b80'; $('reset-msg').textContent = t('resetWorking');
     return deviceLoad().then(function (r) { return r && r.rec ? r.rec : null; }, function () { return null; }).then(function (rec) {
-      if (!rec || !STORE) return { res: null, hadRec: !!rec };
+      if (!rec || !(STORE || (noStoreMode() && localStoreId()))) return { res: null, hadRec: !!rec };
       var wait = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, RESET_SERVER_WAIT_MS); });   // 伺服器 8 秒沒回就不等了，直接清本機
-      return Promise.race([server('resetDeviceBinding', { store: STORE.id, deviceId: rec.deviceId, lang: state.lang }), wait]).then(function (res) { return { res: res, hadRec: true }; }, function () { return { res: null, hadRec: true }; });
+      return Promise.race([server('resetDeviceBinding', { store: STORE ? STORE.id : localStoreId(), deviceId: rec.deviceId, lang: state.lang }), wait]).then(function (res) { return { res: res, hadRec: true }; }, function () { return { res: null, hadRec: true }; });
     }).then(function (o) {
       var res = o.res, serverOk = !!(res && res.ok);
       return wipeLocalAll().then(function (w) {
@@ -3975,6 +4051,7 @@
     state.env = detectEnv();
     initialBlocks();
     probeFaceId();
+    geoStartOnEntry();   // c30-qr3：一進頁面就定位一次（「開始打卡」畫面、主畫面 App 都一樣）
     if (needLauncher()) { state.launcher = true; launcherRestore(); applyLang(readSessionLang() || readDeviceLang(), 'boot'); prefetchBoot(true); syncDeviceLangFromEnroll().then(function () { prefetchBoot(); }); return; }
     applyLang(readSessionLang() || readDeviceLang(), 'boot');
     prefetchBoot(true);   // 設定／模型的預取同步先送；綁定／今天狀態等語言同步後立刻送
@@ -4020,6 +4097,13 @@
         if (moved) { applyLang(lsGet(LANG_KEY) || (getProfile() || {}).lang || state.lang); }
         paint();
         if (state.migrated) setStatus(t('migrated'), 'ok');
+      });
+    } else if (STANDALONE && !STORE && noStoreMode()) {
+      state.gate = 'ok';
+      state.gateDone = Promise.resolve(migrateFromGoogle()).then(function (moved) {
+        if (moved) { applyLang(lsGet(LANG_KEY) || (getProfile() || {}).lang || state.lang); }
+        state.bindDone = initBinding();
+        return startGate().then(function () { if (state.migrated) setStatus(t('migrated'), 'ok'); });
       });
     } else if (STANDALONE && STORE) {
       
