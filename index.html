@@ -11,12 +11,12 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr4">
+<meta name="wwd-standalone" content="c30-qr5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c30-qr4"></script>
-<script src="jsqr.js?v=c30-qr4"></script>
+<script src="config.js?v=c30-qr5"></script>
+<script src="jsqr.js?v=c30-qr5"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -369,7 +369,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c30-qr4 · 2026-12-16</footer>
+<footer id="appVersion">版本 c30-qr5 · 2026-12-16</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -1752,7 +1752,8 @@
     if (state.inline && !state.launcher) { expireInlineSession(); return; }   // 同一個分頁打卡 → 分頁關不掉，原地改成「工作階段已結束」（不嘗試 window.close）
     try { window.close(); } catch (e) {}
     try { if (window.opener || history.length <= 1) window.close(); } catch (e2) {}   
-    setTimeout(function () { if (!state.dead) showEnded(); }, EXIT_FALLBACK_MS);
+    // c30-qr5：沒經過「開始打卡」的流程（主畫面 App、選店後直接進入）→ 關不掉時也改成 c30 的「工作階段已結束」畫面（沒有按鈕），不再顯示白頁 showEnded
+    setTimeout(function () { if (!state.dead && !state.launchExpired) expireInlineSession(); }, EXIT_FALLBACK_MS);
   }
   function showEnded() {
     state.dead = true; state.histSheetOpen = false;
@@ -2017,7 +2018,7 @@
   }
   
   function armInlineExpiry() {
-    if (!state.inline || state.launcher || state.dead || state.launchExpired || !state.sessionPunch) return;
+    if (state.launcher || state.dead || state.launchExpired || !state.sessionPunch) return;   // c30-qr5：主畫面 App 等沒經過「開始打卡」的流程也一樣
     if (!pageIsVisible()) return;
     state.inlineArmed = true;
   }
@@ -2035,7 +2036,7 @@
   }
   
   function expireInlineSession() {
-    if (state.dead || state.launchExpired || !state.inline) return false;
+    if (state.dead || state.launchExpired || state.launcher) return false;   // c30-qr5：不再要求 state.inline
     var punchAt = (state.sessionPunch && state.sessionPunch.at) || 0;
     wipeSessionData();
     state.inline = false; state.inlineArmed = false;
@@ -2059,7 +2060,7 @@
     else if (state.inlineArmed) expireInlineSession();
   }
   function onLauncherVisible() {
-    if (state.inline && !state.launcher) { armInlineExpiry(); return; }
+    if (!state.launcher) { armInlineExpiry(); return; }   // c30-qr5
     if (!state.launcher || state.dead) return;
     if (state.launchExpired) { paint(); return; }
     if (state.launchResult && !state.launchExpired) armLaunchExpiry();
@@ -3118,11 +3119,14 @@
       state.punchType = v.mode === 'checkout' ? '下班' : '上班';
       var showRow = v.mode === 'checkin' || v.mode === 'checkout';
       var terminal = !showRow && v.mode !== 'loading';
+      // c30-qr5：上班打卡成功後（這一次），就算已經可以下班打卡（畫面顯示掃碼下班），底部也顯示「打卡紀錄」「離開」，與下班後一樣
+      var justInExit = v.mode === 'checkout' && !!state.justIn && state.justIn === todayLoadKey(p) && !!state.sessionPunch && state.sessionPunch.type === '上班';
+      var exitShown = terminal || justInExit;
       document.body.classList.toggle('term', terminal);
       var ex = $('exit-row'), hb = $('hist-btn');
       if (ex) {
-        ex.hidden = !terminal;
-        var showHist = terminal && !!state.sessionPunch;
+        ex.hidden = !exitShown;
+        var showHist = exitShown && !!state.sessionPunch;
         if (hb) hb.hidden = !showHist;
         ex.classList.toggle('single', !showHist);
       }
@@ -4064,13 +4068,13 @@
       launcherSync();
     });
     document.addEventListener('visibilitychange', function () {
-      if ((!state.launcher && !state.inline) || state.dead) return;
+      if (state.dead) return;   // c30-qr5：所有進入方式都處理「藏起來」
       if (document.hidden) onLauncherHidden();
       else onLauncherVisible();
     });
-    window.addEventListener('pagehide', function () { if (state.launcher || state.inline) onLauncherHidden(); });
+    window.addEventListener('pagehide', function () { onLauncherHidden(); });   // c30-qr5
     window.addEventListener('blur', function () {   // 備用：只有頁面已經是 hidden 才清，避免點一下位址列就過期
-      if ((state.launcher || state.inline) && document.hidden) onLauncherHidden();
+      if (document.hidden) onLauncherHidden();   // c30-qr5
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !state.dead && !state.launcher && getProfile()) refreshToday(); });   
     window.addEventListener('online', function () { if (!state.dead && !state.launcher && getProfile()) refreshToday(); });
