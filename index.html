@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-nf">
+<meta name="wwd-standalone" content="c30-nf2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c30-nf"></script>
+<script src="config.js?v=c30-nf2"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -296,11 +296,6 @@
 
   <section class="card" id="setup-card" hidden>
     <h2 data-i18n="setupTitle">第一次使用：設定</h2>
-    <div class="consent" id="consent">
-      <p data-i18n="consent1">打卡時用前鏡頭（自研掃描或自拍）或 iPhone Face ID 確認本人，比對只在這支手機上做。臉部資料只存在這支手機，照片和臉部資料都不會上傳。</p>
-      <p data-i18n="consent2">位置也只在這支手機上確認，座標不會上傳。伺服器只記錄你的姓名、工號、性別、店別和打卡時間。</p>
-      <label><input type="checkbox" id="consent-check"> <span data-i18n="consentAgree">我已了解並同意</span></label>
-    </div>
     <div class="row2">
       <div><label class="f" for="first-name" data-i18n="firstName">名字</label><input type="text" id="first-name" maxlength="30" autocomplete="given-name"></div>
       <div><label class="f" for="last-name" data-i18n="lastName">姓氏</label><input type="text" id="last-name" maxlength="30" autocomplete="family-name"></div>
@@ -312,7 +307,6 @@
       <button type="button" id="gender-m" data-gender="M" role="radio" aria-checked="false" data-i18n="genderM">男</button>
       <button type="button" id="gender-f" data-gender="F" role="radio" aria-checked="false" data-i18n="genderF">女</button>
     </div>
-    <p class="sub" data-i18n="genderNote">性別只用來選擇臉部掃描畫面裡的卡通臉。</p>
     <label class="f" for="lang-select" data-i18n="language">語言</label>
     <select id="lang-select">
       <option value="zh">中文</option>
@@ -320,7 +314,6 @@
       <option value="es">Español</option>
     </select>
     <button type="button" class="btn" id="setup-save" data-i18n="setupSave">儲存，下一步</button>
-    <p class="sub" data-i18n="setupNoCam">這一頁只輸入資料，下一步要掃臉。</p>
   </section>
 
   <section class="card" id="face-card" hidden>
@@ -367,7 +360,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c30-nf · 2026-12-16</footer>
+<footer id="appVersion">版本 c30-nf2 · 2026-12-16</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -758,7 +751,7 @@
       notMe: '非本人，無法使用此手機打卡', notMeSub: '比對距離 {d}（門檻 {t}）',
       faceMissing: '這支手機沒有你的臉部資料，請重新完成第一次設定。',
       punchTitleIn: '上班打卡', punchTitleOut: '下班打卡', punchTitleWait: '今天已上班打卡', punchTitleDone: '今天已完成打卡',
-      scanInBtn: '掃臉上班打卡', scanOutBtn: '掃臉下班打卡', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
+      scanInBtn: '上班打卡', scanOutBtn: '下班打卡', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
       waitNote: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', doneNote: '今天已完成：上班 {inT}，下班 {outT}。',
       offlineNote: '目前連不上伺服器，姓名顯示的是這支手機上存的資料。', redoBtn: '重新做第一次設定',
       redoConfirm: '會刪除這支手機上的員工資料、臉部資料和綁定紀錄，然後重新做第一次設定。確定嗎？', redoStart: '這支手機的資料已刪除，請重新做第一次設定。',
@@ -779,7 +772,7 @@
       notMe: 'Not the registered person. This phone cannot be used to clock in.', notMeSub: 'Match distance {d} (limit {t})',
       faceMissing: 'This phone has no face data for you. Please do the first-time setup again.',
       punchTitleIn: 'Check in', punchTitleOut: 'Check out', punchTitleWait: 'Checked in today', punchTitleDone: 'Done for today',
-      scanInBtn: 'Scan face to check in', scanOutBtn: 'Scan face to check out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
+      scanInBtn: 'Check in', scanOutBtn: 'Check out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
       waitNote: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', doneNote: 'Done for today: checked in {inT}, checked out {outT}.',
       offlineNote: 'Cannot reach the server right now. The name shown is the one saved on this phone.', redoBtn: 'Redo first-time setup',
       redoConfirm: 'This deletes the employee details, face data and binding record on this phone, then starts first-time setup again. Continue?', redoStart: 'Data on this phone deleted. Please do the first-time setup again.',
@@ -800,7 +793,7 @@
       notMe: 'No es la persona registrada. No se puede usar este teléfono para marcar.', notMeSub: 'Distancia {d} (límite {t})',
       faceMissing: 'Este teléfono no tiene sus datos faciales. Haga la primera configuración otra vez.',
       punchTitleIn: 'Marcar entrada', punchTitleOut: 'Marcar salida', punchTitleWait: 'Entrada marcada hoy', punchTitleDone: 'Listo por hoy',
-      scanInBtn: 'Escanear cara: entrada', scanOutBtn: 'Escanear cara: salida', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
+      scanInBtn: 'Entrada', scanOutBtn: 'Salida', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
       waitNote: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', doneNote: 'Listo por hoy: entrada {inT}, salida {outT}.',
       offlineNote: 'No hay conexión con el servidor. El nombre mostrado es el guardado en este teléfono.', redoBtn: 'Repetir la primera configuración',
       redoConfirm: 'Se borrarán los datos del empleado, los datos faciales y el registro de vinculación de este teléfono, y se empezará de nuevo. ¿Continuar?', redoStart: 'Se borraron los datos de este teléfono. Haga la primera configuración otra vez.',
@@ -3035,7 +3028,7 @@
     return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
   }
   function enrollPrecheck() {
-    if (!getProfile() && !lsGet('wwd-clock-consent-v1') && !$('consent-check').checked) return t('needConsent');
+    if ($('consent-check') && !getProfile() && !lsGet('wwd-clock-consent-v1') && !$('consent-check').checked) return t('needConsent');   // c30-nf2：同意框已移除
     if (!$('first-name').value.trim() || !$('last-name').value.trim() || !$('emp-id').value.trim()) return t('needFields');
     if (state.formGender !== 'M' && state.formGender !== 'F') return t('needGender');
     return '';
