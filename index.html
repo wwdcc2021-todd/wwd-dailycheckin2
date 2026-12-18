@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr10">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr10">
-<link rel="icon" href="favicon.ico?v=c30-qr10" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr10">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr10">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr10">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr10">
-<script src="config.js?v=c30-qr10"></script>
-<script src="jsqr.js?v=c30-qr10"></script>
+<meta name="wwd-standalone" content="c30-qr11">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr11">
+<link rel="icon" href="favicon.ico?v=c30-qr11" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr11">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr11">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr11">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr11">
+<script src="config.js?v=c30-qr11"></script>
+<script src="jsqr.js?v=c30-qr11"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -230,7 +230,7 @@
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr10" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr11" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -457,7 +457,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr10 · 2026-12-18 15:48 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr11 · 2026-12-18 16:04 CST';
   (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
@@ -2201,6 +2201,7 @@
   }
   
   function onLaunch() {
+    try { unlockPunchAudio_(); } catch (e) {}
     if (state.launchExpired) return false;   
     state.launcher = false; state.inline = true; state.inlineArmed = false;
     paint(); startApp(); preloadEngine();
@@ -3689,7 +3690,61 @@
     });
   }
   
+
+  /* ===== c30-qr11：打卡音效（Web Audio API，不用音檔）。GPS 定位成功＝短促嗶聲；打卡成功＝「叮」一聲。任何錯誤都吞掉，不影響定位與打卡。 ===== */
+  var PUNCH_AUDIO_ = { ctx: null, unlocked: false };
+  function punchAudioCtx_() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!PUNCH_AUDIO_.ctx) PUNCH_AUDIO_.ctx = new AC();
+    return PUNCH_AUDIO_.ctx;
+  }
+  function unlockPunchAudio_() {
+    try {
+      var ctx = punchAudioCtx_();
+      if (!ctx) return;
+      if (ctx.state === 'suspended' && ctx.resume) { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
+      if (!PUNCH_AUDIO_.unlocked) {
+        var b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
+        src.buffer = b; src.connect(ctx.destination); src.start(0);
+        PUNCH_AUDIO_.unlocked = true;
+      }
+    } catch (e) {}
+  }
+  function playGpsBeep_() {   // GPS 定位成功：短促嗶聲 ~880 Hz、~90 ms
+    try {
+      var ctx = punchAudioCtx_(); if (!ctx) return;
+      if (ctx.state === 'suspended' && ctx.resume) { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
+      var t0 = ctx.currentTime + 0.005, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(880, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.008);
+      g.gain.setValueAtTime(0.18, t0 + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + 0.1);
+    } catch (e) {}
+  }
+  function playPunchSuccessDing_() {   // 打卡成功：「叮」~1568 Hz（G6）＋ 輕諧音 ~3136 Hz（G7），快速起音、~260 ms 衰減
+    try {
+      var ctx = punchAudioCtx_(); if (!ctx) return;
+      if (ctx.state === 'suspended' && ctx.resume) { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
+      var t0 = ctx.currentTime + 0.005, master = ctx.createGain();
+      master.connect(ctx.destination);
+      [[1568, 0.22], [3136, 0.06]].forEach(function (f) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f[0], t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(f[1], t0 + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.005 + 0.26);
+        o.connect(g); g.connect(master);
+        o.start(t0); o.stop(t0 + 0.28);
+      });
+    } catch (e) {}
+  }
+  /* ===== end c30-qr11 ===== */
   function punchWith(type, method, verify, photoScan) {   // c30-qr9：photoScan = { text } 時不開鏡頭，直接用照片解出的 QR 文字
+    try { unlockPunchAudio_(); } catch (e) {}   // c30-qr11：在使用者點擊當下解鎖音效（iOS Safari／Android Chrome）
     var p = getProfile();
     if (state.dead || state.launcher || state.busy || !(STORE || noStoreMode()) || !p || state.gate !== 'ok') return Promise.resolve(null);
     var vw = punchView(p);
@@ -3741,6 +3796,7 @@
           if (loc.code !== 'far') { showGate(loc.code === 'denied' ? 'denied' : 'fail'); if (noStoreMode()) { GEO.notice = true; state.gate = 'ok'; paint(); } }   // c30-qr3：沒有可用的定位 → 顯示位置卡片，只有它的按鈕可以再定位
           return null;
         }
+        if (loc.code === 'ok') { try { playGpsBeep_(); } catch (e) {} }   // c30-qr11：GPS 定位成功且通過範圍檢查，每次打卡一次
         return qrSubmit();
         function qrSubmit() {
         setStatus(t('sending'), 'info');
@@ -3749,6 +3805,7 @@
           if (out && out.code === 'TEST_TOKEN_INVALID') { testExpired(); return null; }
           if (!out || !out.ok) { onPunchRefused(p, type, out); setStatus(out && out.code === 'DUPLICATE' ? t('duplicate') : ((out && out.error) || t('sendFail'))); return null; }
           if (out.written === false) { setStatus(t('sendFail')); refreshToday(); return null; }   // 伺服器沒有寫入 → 不當成成功、不設任何「已打卡」狀態
+          try { playPunchSuccessDing_(); } catch (e) {}   // c30-qr11：伺服器確認寫入成功
           res.className = 'result ok'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outOk') : t('inOk')) + '\n' + t('okLine', { label: label, date: out.date, time: out.time, store: out.store });
           setLast(p, type === '下班' ? { type: '下班', out: out.time || '--' } : { type: '上班', in: out.time || '--', out: '' });   // 只有伺服器確認寫入（written !== false）才到這裡   
@@ -4353,7 +4410,7 @@
     $('face-start').addEventListener('click', function () { onEnrollScan(); });
     $('face-back').addEventListener('click', onFaceBack);
     $('redo-btn').addEventListener('click', onRedo);
-    $('gate-btn').addEventListener('click', function () { runGateCheck(); });
+    $('gate-btn').addEventListener('click', function () { try { unlockPunchAudio_(); } catch (e) {} runGateCheck(); });
     $('bind-lookup').addEventListener('click', function () { onBindLookup(); });
     $('bind-id').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onBindLookup(); } });
     $('bind-yes').addEventListener('click', function () { onBindYes(); });
