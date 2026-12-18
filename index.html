@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr8">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr8">
-<link rel="icon" href="favicon.ico?v=c30-qr8" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr8">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr8">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr8">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr8">
-<script src="config.js?v=c30-qr8"></script>
-<script src="jsqr.js?v=c30-qr8"></script>
+<meta name="wwd-standalone" content="c30-qr9">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr9">
+<link rel="icon" href="favicon.ico?v=c30-qr9" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr9">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr9">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr9">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr9">
+<script src="config.js?v=c30-qr9"></script>
+<script src="jsqr.js?v=c30-qr9"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -216,13 +216,21 @@
   #qr-album-wrap { margin:4px 0 12px; }
   #qr-album-wrap label { display:inline-block; background:#fff; color:#1f4e79; border-radius:10px; padding:10px 16px; font-weight:800; cursor:pointer; }
   #qr-album-wrap input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+/* c30-qr9：相機權限提示卡＋拍照掃碼 */
+.qr9-cam{border:2px solid #1f4e79;border-radius:12px;padding:12px;margin:10px 0;background:#eef4fb;text-align:center}
+.qr9-cam.denied{border-color:#b26a00;background:#fff7ea}
+.qr9-cam p{margin:4px 0;font-size:16px;line-height:1.45}
+.qr9-cam button,.qr9-cam label.qr9-photo{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:14px 10px;border-radius:10px;border:0;background:#1f4e79;color:#fff;font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+.qr9-cam.denied label.qr9-photo{background:#b26a00}
+.qr9-cam .qr9-msg{font-weight:700;color:#b3261e}
+.qr9-cam input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 </style>
 </head>
 <body>
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr8" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr9" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -344,6 +352,12 @@
     <button type="button" class="btn sec" id="face-back" data-i18n="faceBack">上一步，修改資料</button>
   </section>
 
+  <section class="card qr9-cam" id="qr9-cam-card" hidden aria-live="polite">
+    <p id="qr9-cam-text"></p>
+    <p class="qr9-msg" id="qr9-cam-msg" hidden></p>
+    <button type="button" id="qr9-cam-enable"></button>
+    <label class="qr9-photo" id="qr9-photo-label" for="qr9-photo" hidden><span id="qr9-photo-text"></span><input type="file" accept="image/*" capture="environment" id="qr9-photo"></label>
+  </section>
   <section class="card" id="punch-card" hidden>
     <p class="names" id="who"><span><span class="lbl" data-i18n="nameLast">姓</span><b id="who-last"></b></span><span><span class="lbl" data-i18n="nameFirst">名</span><b id="who-first"></b></span></p>
     <p class="sub" id="who-sub"></p>
@@ -443,7 +457,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr8 · 2026-12-17 15:24 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr9 · 2026-12-18 11:23 CST';
   (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
@@ -793,7 +807,7 @@
       notMe: '非本人，無法使用此手機打卡', notMeSub: '比對距離 {d}（門檻 {t}）',
       faceMissing: '這支手機沒有你的臉部資料，請重新完成第一次設定。',
       punchTitleIn: '上班打卡', punchTitleOut: '下班打卡', punchTitleWait: '今天已上班打卡', punchTitleDone: '今天已完成打卡',
-      qrTitle: '掃描店裡的 QR code', qrHint: '請把後鏡頭對準店裡的 QR code', qrAlbum: '從相簿選擇 QR 圖片', qrAlbumHint: '測試模式：可以用後鏡頭掃描，或從相簿選擇 QR 圖片', qrInvalid: 'QR code 無效', qrTimeout: '沒有及時掃到條碼', qrMismatch: 'QR code 的店和 GPS 位置不符', qrNoCam: '無法開啟後鏡頭，無法掃描 QR code。', qrDenied: '相機權限被拒絕，無法掃描 QR code。請允許相機後再試。', qrNoCode: '這張圖片裡找不到 QR code，請換一張。', qrCancel: '取消',
+      qrTitle: '掃描店裡的 QR code', qrHint: '請把後鏡頭對準店裡的 QR code', qrAlbum: '從相簿選擇 QR 圖片', qrAlbumHint: '測試模式：可以用後鏡頭掃描，或從相簿選擇 QR 圖片', qrInvalid: 'QR code 無效', qrTimeout: '沒有及時掃到條碼', qrMismatch: 'QR code 的店和 GPS 位置不符', qrNoCam: '無法開啟後鏡頭，無法掃描 QR code。', qrDenied: '相機權限被拒絕，無法掃描 QR code。請允許相機後再試。', qrNoCode: '這張圖片裡找不到 QR code，請換一張。', qrCancel: '取消', qr9Ask: '打卡需要開啟相機掃描 QR code，點下方按鈕後請選「允許」', qr9Enable: '開啟相機權限', qr9Denied: '相機權限已被拒絕。請點網址列左邊圖示 → 權限 → 開啟相機，再重新整理', qr9Photo: '改用手機拍照掃碼', qr9NoCode: '照片裡沒掃到 QR code，請靠近一點重拍', qr9Opening: '正在開啟相機…', qr9Ok: '相機已開啟，可以掃碼打卡了',
       scanInBtn: '掃碼上班', scanOutBtn: '掃碼下班', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
       waitNote: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', doneNote: '今天已完成：上班 {inT}，下班 {outT}。',
       offlineNote: '目前連不上伺服器，姓名顯示的是這支手機上存的資料。', redoBtn: '重新做第一次設定',
@@ -815,7 +829,7 @@
       notMe: 'Not the registered person. This phone cannot be used to clock in.', notMeSub: 'Match distance {d} (limit {t})',
       faceMissing: 'This phone has no face data for you. Please do the first-time setup again.',
       punchTitleIn: 'Check in', punchTitleOut: 'Check out', punchTitleWait: 'Checked in today', punchTitleDone: 'Done for today',
-      qrTitle: 'Scan the store QR code', qrHint: 'Point the rear camera at the store QR code', qrAlbum: 'Choose QR image from album', qrAlbumHint: 'Test mode: scan with the rear camera, or choose a QR image from the album', qrInvalid: 'Invalid QR code', qrTimeout: 'The QR code was not scanned in time', qrMismatch: 'The QR code store does not match your GPS location', qrNoCam: 'Cannot open the rear camera, so the QR code cannot be scanned.', qrDenied: 'Camera permission was denied, so the QR code cannot be scanned. Please allow the camera and try again.', qrNoCode: 'No QR code was found in this image. Please choose another one.', qrCancel: 'Cancel',
+      qrTitle: 'Scan the store QR code', qrHint: 'Point the rear camera at the store QR code', qrAlbum: 'Choose QR image from album', qrAlbumHint: 'Test mode: scan with the rear camera, or choose a QR image from the album', qrInvalid: 'Invalid QR code', qrTimeout: 'The QR code was not scanned in time', qrMismatch: 'The QR code store does not match your GPS location', qrNoCam: 'Cannot open the rear camera, so the QR code cannot be scanned.', qrDenied: 'Camera permission was denied, so the QR code cannot be scanned. Please allow the camera and try again.', qrNoCode: 'No QR code was found in this image. Please choose another one.', qrCancel: 'Cancel', qr9Ask: 'Clocking in needs the camera to scan the QR code. Tap the button below, then choose "Allow".', qr9Enable: 'Enable Camera', qr9Denied: 'Camera permission is blocked. Tap the icon at the left of the address bar → Permissions → turn on Camera, then reload the page.', qr9Photo: 'Take Photo of QR Code', qr9NoCode: 'No QR code was found in the photo. Move closer and take it again.', qr9Opening: 'Opening the camera…', qr9Ok: 'Camera is ready. You can scan to clock in.',
       scanInBtn: 'Scan to Clock In', scanOutBtn: 'Scan to Clock Out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
       waitNote: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', doneNote: 'Done for today: checked in {inT}, checked out {outT}.',
       offlineNote: 'Cannot reach the server right now. The name shown is the one saved on this phone.', redoBtn: 'Redo first-time setup',
@@ -837,7 +851,7 @@
       notMe: 'No es la persona registrada. No se puede usar este teléfono para marcar.', notMeSub: 'Distancia {d} (límite {t})',
       faceMissing: 'Este teléfono no tiene sus datos faciales. Haga la primera configuración otra vez.',
       punchTitleIn: 'Marcar entrada', punchTitleOut: 'Marcar salida', punchTitleWait: 'Entrada marcada hoy', punchTitleDone: 'Listo por hoy',
-      qrTitle: 'Escanee el código QR de la tienda', qrHint: 'Apunte la cámara trasera al código QR de la tienda', qrAlbum: 'Elegir imagen QR del álbum', qrAlbumHint: 'Modo de prueba: escanee con la cámara trasera o elija una imagen QR del álbum', qrInvalid: 'Código QR no válido', qrTimeout: 'No se escaneó el código QR a tiempo', qrMismatch: 'La tienda del código QR no coincide con su ubicación GPS', qrNoCam: 'No se puede abrir la cámara trasera, así que no se puede escanear el código QR.', qrDenied: 'Se negó el permiso de la cámara, así que no se puede escanear el código QR. Permita la cámara e inténtelo de nuevo.', qrNoCode: 'No se encontró ningún código QR en esta imagen. Elija otra.', qrCancel: 'Cancelar',
+      qrTitle: 'Escanee el código QR de la tienda', qrHint: 'Apunte la cámara trasera al código QR de la tienda', qrAlbum: 'Elegir imagen QR del álbum', qrAlbumHint: 'Modo de prueba: escanee con la cámara trasera o elija una imagen QR del álbum', qrInvalid: 'Código QR no válido', qrTimeout: 'No se escaneó el código QR a tiempo', qrMismatch: 'La tienda del código QR no coincide con su ubicación GPS', qrNoCam: 'No se puede abrir la cámara trasera, así que no se puede escanear el código QR.', qrDenied: 'Se negó el permiso de la cámara, así que no se puede escanear el código QR. Permita la cámara e inténtelo de nuevo.', qrNoCode: 'No se encontró ningún código QR en esta imagen. Elija otra.', qrCancel: 'Cancelar', qr9Ask: 'Para marcar necesita la cámara para escanear el código QR. Toque el botón de abajo y luego elija "Permitir".', qr9Enable: 'Permitir cámara', qr9Denied: 'El permiso de la cámara está bloqueado. Toque el ícono a la izquierda de la barra de direcciones → Permisos → active la Cámara y vuelva a cargar la página.', qr9Photo: 'Tomar foto del código QR', qr9NoCode: 'No se encontró ningún código QR en la foto. Acérquese y tómela de nuevo.', qr9Opening: 'Abriendo la cámara…', qr9Ok: 'La cámara está lista. Ya puede escanear para marcar.',
       scanInBtn: 'Escanear para entrar', scanOutBtn: 'Escanear para salir', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
       waitNote: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', doneNote: 'Listo por hoy: entrada {inT}, salida {outT}.',
       offlineNote: 'No hay conexión con el servidor. El nombre mostrado es el guardado en este teléfono.', redoBtn: 'Repetir la primera configuración',
@@ -3194,6 +3208,7 @@
     $('setup-card').hidden = stage !== 'form';
     $('face-card').hidden = stage !== 'face';
     $('punch-card').hidden = !(open && p);
+    if (open && p && !qr9Cam.checked) qr9CheckPerm(); else qr9PaintCam();   // c30-qr9
     $('redo-btn').hidden = !(open && p && resetAllowed());   // c30-qr6：只有測試模式／測試網址才看得到
     $('reset-btn').hidden = !resetAllowed();   // c30-qr6
     if (!resetAllowed() && !state.resetBusy && !$('reset-modal').hidden) closeResetModal();   // c30-qr6：離開測試模式時順便關掉清除視窗
@@ -3450,6 +3465,128 @@
     var ov = $('qr-overlay'); ov.insertBefore(wrap, $('qr-cancel'));
   }
   /** 在按鈕點擊裡同步呼叫：開掃描畫面，並立刻呼叫 getUserMedia（保住使用者手勢）。 */
+  /* ===== c30-qr9：先詢問相機權限＋拒絕時用手機拍照掃碼 ===== */
+  var QR9_CAM_KEY = 'wwd-clock-cam-granted';   // 這支手機曾成功開啟相機
+  var qr9Cam = { state: 'unknown', checked: false, busy: false, deniedNow: false, status: null };
+  function qr9ConstraintErr(e) { var n = (e && e.name) || ''; return n === 'OverconstrainedError' || n === 'ConstraintNotSatisfiedError' || n === 'NotFoundError'; }
+  function qr9GetRearCamera(md) {
+    var first;
+    try { first = md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } }); } catch (e) { first = Promise.reject(e); }
+    return first.catch(function (e) {
+      if (!qr9ConstraintErr(e)) throw e;
+      return md.getUserMedia({ audio: false, video: true });
+    });
+  }
+  function qr9StopStream(stream) { try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
+  function qr9MarkGranted() { qr9Cam.state = 'granted'; qr9Cam.deniedNow = false; try { lsSet(QR9_CAM_KEY, '1'); } catch (e) {} qr9PaintCam(); }
+  function qr9MarkDenied() { qr9Cam.state = 'denied'; qr9Cam.deniedNow = true; qr9PaintCam(); }
+  function qr9CheckPerm() {
+    qr9Cam.checked = true;
+    var had = false; try { had = lsGet(QR9_CAM_KEY) === '1'; } catch (e) {}
+    var q = null;
+    try { if (navigator.permissions && navigator.permissions.query) q = navigator.permissions.query({ name: 'camera' }); } catch (e) { q = null; }
+    if (!q || !q.then) { qr9Cam.state = had ? 'granted' : 'unknown'; qr9PaintCam(); return; }
+    q.then(function (st) {
+      qr9Cam.status = st;
+      qr9Cam.state = (st && st.state) || 'unknown';
+      if (qr9Cam.state === 'granted') { try { lsSet(QR9_CAM_KEY, '1'); } catch (e) {} }
+      try { st.onchange = function () { qr9Cam.state = st.state || 'unknown'; if (st.state !== 'denied') qr9Cam.deniedNow = false; qr9PaintCam(); }; } catch (e2) {}
+      qr9PaintCam();
+    }, function () { qr9Cam.state = had ? 'granted' : 'unknown'; qr9PaintCam(); });
+  }
+  function qr9PaintCam() {
+    var card = $('qr9-cam-card'); if (!card) return;
+    var pc = $('punch-card');
+    var loaded = pc && !pc.hidden;
+    var st = qr9Cam.deniedNow ? 'denied' : qr9Cam.state;
+    var showAsk = loaded && (st === 'prompt' || st === 'unknown');
+    var showDenied = loaded && st === 'denied';
+    card.hidden = !(showAsk || showDenied);
+    card.classList.toggle('denied', !!showDenied);
+    $('qr9-cam-text').textContent = showDenied ? t('qr9Denied') : t('qr9Ask');
+    $('qr9-cam-enable').textContent = t('qr9Enable');
+    $('qr9-cam-enable').hidden = !showAsk;
+    $('qr9-photo-label').hidden = !showDenied;
+    $('qr9-photo-text').textContent = t('qr9Photo');
+    if (!showDenied && !$('qr9-cam-msg').getAttribute('data-keep')) $('qr9-cam-msg').hidden = true;
+  }
+  function qr9CamMsg(key, keep) {
+    var m = $('qr9-cam-msg'); if (!m) return;
+    if (!key) { m.hidden = true; m.removeAttribute('data-keep'); return; }
+    m.textContent = t(key); m.hidden = false; if (keep) m.setAttribute('data-keep', '1');
+  }
+  function qr9EnableCamera() {
+    var md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { qr9MarkDenied(); return Promise.resolve(false); }
+    if (qr9Cam.busy) return Promise.resolve(false);
+    qr9Cam.busy = true; qr9CamMsg('qr9Opening');
+    var p; try { p = qr9GetRearCamera(md); } catch (e) { p = Promise.reject(e); }
+    return p.then(function (stream) {
+      qr9StopStream(stream); qr9Cam.busy = false; qr9CamMsg(''); qr9MarkGranted(); return true;
+    }, function (err) {
+      qr9Cam.busy = false; qr9CamMsg('');
+      var n = (err && err.name) || '';
+      if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError') qr9MarkDenied();
+      else qr9PaintCam();
+      return false;
+    });
+  }
+  /** 照片解碼：最長邊縮到 1200px，BarcodeDetector 優先，失敗再用 jsQR。 */
+  function qr9DecodePhoto(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file), img = new Image();
+      function fin(x) { try { URL.revokeObjectURL(url); } catch (e) {} resolve(x || ''); }
+      function viaCanvas() {
+        var text = '';
+        try {
+          var c = document.createElement('canvas'), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 1200 / Math.max(w, h, 1));
+          c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+          var ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          text = qrJsQR(ctx.getImageData(0, 0, c.width, c.height));
+          if (!text && k < 1) { /* 再試原尺寸以外不再放大 */ }
+        } catch (e) { text = ''; }
+        fin(text);
+      }
+      img.onload = function () {
+        if (typeof window.BarcodeDetector === 'function') {
+          var d = null; try { d = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { d = null; }
+          if (d) {
+            var src = img;
+            try {
+              var c2 = document.createElement('canvas'), w2 = img.naturalWidth || img.width, h2 = img.naturalHeight || img.height, k2 = Math.min(1, 1200 / Math.max(w2, h2, 1));
+              c2.width = Math.max(1, Math.round(w2 * k2)); c2.height = Math.max(1, Math.round(h2 * k2));
+              c2.getContext('2d').drawImage(img, 0, 0, c2.width, c2.height); src = c2;
+            } catch (e3) { src = img; }
+            d.detect(src).then(function (codes) { if (codes && codes.length && codes[0].rawValue) fin(String(codes[0].rawValue)); else viaCanvas(); }, viaCanvas);
+            return;
+          }
+        }
+        viaCanvas();
+      };
+      img.onerror = function () { fin(''); };
+      img.src = url;
+    });
+  }
+  function qr9OnPhoto(ev) {
+    var inp = ev && ev.target, f = inp && inp.files && inp.files[0];
+    if (!f) return;
+    qr9CamMsg('');
+    qr9DecodePhoto(f).then(function (text) {
+      try { inp.value = ''; } catch (e) {}
+      if (!text) { qr9CamMsg('qr9NoCode', true); return; }
+      qr9PhotoPunch(text);
+    });
+  }
+  /** 和即時掃描完全相同的送出流程：punchWith(..., 'scan') 但用照片解出的文字代替鏡頭。 */
+  function qr9PhotoPunch(text) {
+    return punchWith(state.punchType || '上班', 'scan', function () { return Promise.resolve({ ok: true }); }, { text: String(text) });
+  }
+  function qr9Bind() {
+    var b = $('qr9-cam-enable'); if (b) b.addEventListener('click', function () { qr9EnableCamera(); });
+    var inp = $('qr9-photo'); if (inp) inp.addEventListener('change', qr9OnPhoto);
+  }
+  /* ===== end c30-qr9 ===== */
   var QR_SCAN_LIMIT_MS = 10000;
   function qrBegin() {
     if (qrSess) qrFinish(qrSess, { cancelled: true });
@@ -3463,7 +3600,7 @@
     if (test) qrAddAlbum(sess);
     var md = navigator.mediaDevices, p = null;
     if (md && md.getUserMedia) {
-      try { p = md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } }); } catch (e) { p = Promise.reject(e); }
+      try { p = qr9GetRearCamera(md); } catch (e) { p = Promise.reject(e); }   // c30-qr9：後鏡頭失敗（OverconstrainedError 等）→ 改用 { video: true }
     }
     if (!p) {
       sess.camError = 'unsupported';
@@ -3473,6 +3610,7 @@
     p.then(function (stream) {
       if (sess.done) { try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} return; }
       sess.stream = stream;
+      qr9MarkGranted();   // c30-qr9
       var v = $('qr-video'); v.srcObject = stream; v.setAttribute('playsinline', ''); v.muted = true;
       var pl = null; try { pl = v.play(); } catch (e2) {}
       if (pl && pl.catch) pl.catch(function () {});
@@ -3481,6 +3619,7 @@
     }, function (err) {
       if (sess.done) return;
       sess.camError = (err && err.name) || 'error';
+      if (sess.camError === 'NotAllowedError' || sess.camError === 'PermissionDeniedError' || sess.camError === 'SecurityError') qr9MarkDenied();   // c30-qr9
       if (!test) qrFinish(sess, { error: sess.camError });
       else $('qr-hint').textContent = t(sess.camError === 'NotAllowedError' ? 'qrDenied' : 'qrNoCam') + ' ' + t('qrAlbum');
     });
@@ -3550,14 +3689,14 @@
     });
   }
   
-  function punchWith(type, method, verify) {
+  function punchWith(type, method, verify, photoScan) {   // c30-qr9：photoScan = { text } 時不開鏡頭，直接用照片解出的 QR 文字
     var p = getProfile();
     if (state.dead || state.launcher || state.busy || !(STORE || noStoreMode()) || !p || state.gate !== 'ok') return Promise.resolve(null);
     var vw = punchView(p);
     if (vw.mode !== 'checkin' && vw.mode !== 'checkout') return Promise.resolve(null);   
     type = vw.mode === 'checkout' ? '下班' : '上班';
     var res = $('result'); res.hidden = true; $('dist-note').hidden = true;
-    var qr = (method === 'scan') ? qrBegin() : null;   // c30-qr2：同步開後鏡頭掃描畫面
+    var qr = (method === 'scan' && !photoScan) ? qrBegin() : null;   // c30-qr2：同步開後鏡頭掃描畫面
     var label = type === '下班' ? t('clockOut') : t('clockIn');
     var v0;
     try { v0 = verify(p); } catch (e) { v0 = Promise.reject(e); }   // 同步呼叫，保住使用者手勢
@@ -3575,7 +3714,7 @@
       var tt = testToken();
       var noGps = (isTestDomain() && state.storePicked) || !!tt;
       // c30-qr3：按下按鈕只開鏡頭，不再定位。先掃 QR code、核對店別，再用「頁面打開時那一次」的定位結果比對該店。
-      var scanned = qr ? qrWait(qr).then(function (scan) {
+      var scanned = (qr || photoScan) ? (photoScan ? Promise.resolve({ text: photoScan.text }) : qrWait(qr)).then(function (scan) {
         if (scan && scan.timeout) { qrShowFail(t('qrTimeout')); return null; }   // c30-qr2：逾時不打卡
         if (!scan || scan.cancelled) { setStatus(''); return null; }
         if (scan.error) { qrShowFail(t(scan.error === 'NotAllowedError' ? 'qrDenied' : 'qrNoCam')); return null; }
@@ -4171,6 +4310,7 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !state.dead && !state.launcher && getProfile()) refreshToday(); });   
     window.addEventListener('online', function () { if (!state.dead && !state.launcher && getProfile()) refreshToday(); });
     $('scan-btn').addEventListener('click', function () { onScanPunch(state.punchType || '上班'); });
+    qr9Bind();   // c30-qr9
     $('faceid-btn').addEventListener('click', function () { onFaceIdPunch(state.punchType || '上班'); });
     $('scan-cancel').addEventListener('click', function () { if (state.scanCancel) state.scanCancel(); });
     if ($('qr-cancel')) $('qr-cancel').addEventListener('click', function () { if (qrSess) qrFinish(qrSess, { cancelled: true }); });   // c30-qr2
