@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr12">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr12">
-<link rel="icon" href="favicon.ico?v=c30-qr12" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr12">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr12">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr12">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr12">
-<script src="config.js?v=c30-qr12"></script>
-<script src="jsqr.js?v=c30-qr12"></script>
+<meta name="wwd-standalone" content="c30-qr13">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr13">
+<link rel="icon" href="favicon.ico?v=c30-qr13" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr13">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr13">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr13">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr13">
+<script src="config.js?v=c30-qr13"></script>
+<script src="jsqr.js?v=c30-qr13"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -149,7 +149,7 @@
   .bind-msg.ok { color:var(--ok); }
   .bind-who { font-size:18px; font-weight:800; margin:12px 0 0; line-height:1.5; white-space:pre-line; }
   input[readonly] { background:#f1f4f7; color:#33475b; }
-  /* c30-qr12：第一次設定的名字／姓氏只顯示、不可編輯，由系統依工號查到後帶入 */
+  /* c30-qr13：第一次設定的名字／姓氏只顯示、不可編輯，由系統依工號查到後帶入 */
   input.qr12-ro, input.qr12-ro[readonly] { background:#eef1f4; color:#33475b; border-color:#d9dee5; cursor:default; pointer-events:none; caret-color:transparent; -webkit-user-select:none; user-select:none; }
   input.qr12-ro:focus { outline:none; box-shadow:none; }
   input.qr12-ro::placeholder { color:#8a94a0; font-weight:400; }
@@ -234,7 +234,7 @@
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr12" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr13" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -314,8 +314,6 @@
     <div id="bind-step1">
       <label class="f" for="bind-id" data-i18n="bindIdLabel">員工工號（由店裡打卡人員輸入）</label>
       <input type="text" id="bind-id" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <label class="f" for="bind-staff" data-i18n="bindStaffLabel">協助的打卡人員姓名（選填）</label>
-      <input type="text" id="bind-staff" maxlength="30" autocomplete="off">
       <button type="button" class="btn" id="bind-lookup" data-i18n="bindLookup">查詢</button>
     </div>
     <div id="bind-step2" hidden>
@@ -461,7 +459,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr12 · 2026-12-18 17:31 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr13 · 2026-12-18 17:40 CST';
   (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
@@ -545,7 +543,7 @@
   var I18N = {
     zh: {
       bindTitle: '第一次使用這支手機', bindIntro: '這是你第一次在這支手機上打卡，店裡的打卡人員會在現場幫你完成第一次設定。',
-      bindIdLabel: '員工工號（由店裡打卡人員輸入）', bindStaffLabel: '協助的打卡人員姓名（選填）', bindLookup: '查詢',
+      bindIdLabel: '員工工號（由店裡打卡人員輸入）', bindLookup: '查詢',
       bindWho: '是你本人嗎？\n{name}（{id}）', bindOwn: '只有在這是你自己的手機時才按「是我」。一位員工只能綁定一支手機；之後換手機，要請店裡打卡人員重新綁定。',
       bindYes: '是我，綁定這支手機', bindNo: '不是，重新輸入', bindNeedId: '請輸入員工工號。', bindDone: '綁定完成：{name}',
       bindChecking: '檢查這支手機…', bindCheckingText: '正在確認這支手機有沒有綁定員工。',
@@ -620,7 +618,7 @@
     },
     en: {
       bindTitle: 'First time on this phone', bindIntro: 'This is your first time using this phone. The store\'s check-in staff will help you set it up now.',
-      bindIdLabel: 'Employee ID (entered by the check-in staff)', bindStaffLabel: 'Name of the staff member helping (optional)', bindLookup: 'Look up',
+      bindIdLabel: 'Employee ID (entered by the check-in staff)', bindLookup: 'Look up',
       bindWho: 'Is this you?\n{name} ({id})', bindOwn: 'Tap "This is me" only if this is your own phone. Each employee can bind one phone; to change phones later, ask the store\'s check-in staff to bind again.',
       bindYes: 'This is me — bind this phone', bindNo: 'Not me — enter again', bindNeedId: 'Please enter the Employee ID.', bindDone: 'Bound: {name}',
       bindChecking: 'Checking this phone…', bindCheckingText: 'Checking whether this phone is bound to an employee.',
@@ -695,7 +693,7 @@
     },
     es: {
       bindTitle: 'Primera vez en este teléfono', bindIntro: 'Es la primera vez que usa este teléfono. El personal de registro de la tienda le ayudará a configurarlo ahora.',
-      bindIdLabel: 'Número de empleado (lo escribe el personal de registro)', bindStaffLabel: 'Nombre del personal que ayuda (opcional)', bindLookup: 'Buscar',
+      bindIdLabel: 'Número de empleado (lo escribe el personal de registro)', bindLookup: 'Buscar',
       bindWho: '¿Es usted?\n{name} ({id})', bindOwn: 'Toque "Soy yo" solo si este es su propio teléfono. Cada empleado puede vincular un teléfono; para cambiar de teléfono, pida al personal de registro que lo vincule de nuevo.',
       bindYes: 'Soy yo — vincular este teléfono', bindNo: 'No soy yo — escribir de nuevo', bindNeedId: 'Escriba el número de empleado.', bindDone: 'Vinculado: {name}',
       bindChecking: 'Revisando este teléfono…', bindCheckingText: 'Revisando si este teléfono está vinculado a un empleado.',
@@ -1028,7 +1026,7 @@
     }
     document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : state.lang;
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    qr12LockNames_();   // c30-qr12
+    qr12LockNames_();   // c30-qr13
     Array.prototype.forEach.call(document.querySelectorAll('.langs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === state.lang); });
     var sel = $('lang-select'); if (sel) sel.value = state.lang;
     renderDl();
@@ -2135,7 +2133,7 @@
     ['who-last', 'who-first', 'who-sub', 'punch-title', 'd-id', 'd-name', 'd-store', 'd-in', 'd-out', 'd-note', 'workline', 'punch-note', 'result', 'dist-note', 'diag', 'status', 'in-details-title', 'hist-sheet-who', 'hist-sheet-period', 'hist-sheet-body', 'scan-hint', 'scan-diag', 'bind-msg', 'bind-who'].forEach(function (id) {
       var e = $(id); if (e) { e.textContent = ''; }
     });
-    ['first-name', 'last-name', 'emp-id', 'bind-id', 'bind-staff'].forEach(function (id) { var e = $(id); if (e && 'value' in e) e.value = ''; });
+    ['first-name', 'last-name', 'emp-id', 'bind-id'].forEach(function (id) { var e = $(id); if (e && 'value' in e) e.value = ''; });
     var sheet = $('hist-sheet'); if (sheet) sheet.hidden = true;
     var so = $('scan-overlay'); if (so) so.hidden = true;
   }
@@ -4065,11 +4063,11 @@
     $('bind-step1').hidden = false; $('bind-step2').hidden = true; $('bind-id').value = ''; bindSetMsg('');
     state.bindEmp = null;
   }
-  /** c30-qr12：名字／姓氏永遠唯讀顯示，並依語言更新「系統自動帶入」提示。 */
+  /** c30-qr13：名字／姓氏永遠唯讀顯示，並依語言更新「系統自動帶入」提示。 */
   function qr12LockNames_() {
     ['first-name', 'last-name'].forEach(function (id) { var el = $(id); if (!el) return; el.readOnly = true; el.setAttribute('readonly', 'readonly'); el.setAttribute('tabindex', '-1'); el.setAttribute('aria-readonly', 'true'); el.placeholder = t('qr12AutoName'); });
   }
-  /** c30-qr12：設定頁的工號可輸入時（例如 Fort Worth 不需綁定手機），輸入工號後向伺服器查員工姓名並帶入唯讀的名字／姓氏欄位。 */
+  /** c30-qr13：設定頁的工號可輸入時（例如 Fort Worth 不需綁定手機），輸入工號後向伺服器查員工姓名並帶入唯讀的名字／姓氏欄位。 */
   var qr12LookupFor_ = '', qr12Timer_ = null;
   function qr12FillNamesFromId_() {
     var e = $('emp-id');
@@ -4095,7 +4093,7 @@
     qr12LockNames_();
   }
   function unlockSetupFields() {
-    ['first-name', 'last-name', 'emp-id'].forEach(function (id) { var el = $(id); if (el) { el.readOnly = (id !== 'emp-id'); el.value = ''; } });   // c30-qr12：名字／姓氏永遠唯讀
+    ['first-name', 'last-name', 'emp-id'].forEach(function (id) { var el = $(id); if (el) { el.readOnly = (id !== 'emp-id'); el.value = ''; } });   // c30-qr13：名字／姓氏永遠唯讀
     qr12LookupFor_ = '';
   }
   
@@ -4189,7 +4187,7 @@
     if (!state.pendingDeviceId) state.pendingDeviceId = (state.device && state.device.deviceId) || newUuid();
     var emp = state.bindEmp;
     var payload = { store: STORE ? STORE.id : localStoreId(), employeeId: emp.employeeId, deviceId: state.pendingDeviceId, userAgent: String(navigator.userAgent || '').slice(0, 120),
-      staffNote: $('bind-staff').value.trim().slice(0, 30), lang: state.lang };
+      staffNote: '',   /* c30-qr13：協助人員欄位已移除，固定送空字串 */ lang: state.lang };
     return server('bindDevice', payload).then(function (res) {
       if (!(res && res.ok && res.bound)) { bindSetMsg((res && res.error) || t('sendFail')); return; }
       var rec = { v: 1, deviceId: payload.deviceId, employeeId: res.employeeId, name: res.name, store: STORE ? STORE.id : localStoreId(), boundAt: res.time || nowText() };
@@ -4478,7 +4476,7 @@
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, prefetchStats: function () { return { sent: state.prefetchSent || 0, hits: state.prefetchHits || 0, bootstrapUsed: state.bootstrapUsed, persisted: state.storagePersisted }; }, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveFrame: liveFrame, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender, dl: dl, dlRetry: dlRetry, renderDl: renderDl, DL_KNOWN: DL_KNOWN };
 
   document.addEventListener('DOMContentLoaded', function () {
-    try { qr12WireEmpId_(); } catch (e12) {}   // c30-qr12
+    try { qr12WireEmpId_(); } catch (e12) {}   // c30-qr13
     bind();
     if (!STANDALONE) state.serverVersion = 'c16';
     tickClock(true); state.tickTimer = setInterval(function () { tickClock(false); }, 1000);
