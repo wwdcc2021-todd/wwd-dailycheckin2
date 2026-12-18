@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr9">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr9">
-<link rel="icon" href="favicon.ico?v=c30-qr9" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr9">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr9">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr9">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr9">
-<script src="config.js?v=c30-qr9"></script>
-<script src="jsqr.js?v=c30-qr9"></script>
+<meta name="wwd-standalone" content="c30-qr10">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr10">
+<link rel="icon" href="favicon.ico?v=c30-qr10" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr10">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr10">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr10">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr10">
+<script src="config.js?v=c30-qr10"></script>
+<script src="jsqr.js?v=c30-qr10"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -230,7 +230,7 @@
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr9" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr10" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -433,7 +433,7 @@
 <div class="modal" id="reset-modal" hidden role="dialog" aria-modal="true" aria-labelledby="reset-title">
   <div class="box">
     <h2 id="reset-title" data-i18n="resetTitle">清除這支手機的資料</h2>
-    <p id="reset-text" data-i18n="resetText">要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的綁定與臉部資料會被刪除，這支手機上的臉部辨識模型也會刪除，下次掃臉時會重新下載，要重新綁定才能打卡。</p>
+    <p id="reset-text" data-i18n="resetText">要清除這支手機上的打卡設定（綁定資料、姓名工號），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的本機綁定資料會被刪除，需要重新綁定才能打卡。</p>
     <p class="msg" id="reset-msg" role="status"></p>
     <div class="row2" id="reset-actions">
       <button type="button" class="btn sec" id="reset-cancel" data-i18n="resetCancel">取消</button>
@@ -457,7 +457,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr9 · 2026-12-18 11:23 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr10 · 2026-12-18 15:48 CST';
   (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
@@ -548,8 +548,8 @@
       bindNoStorageTitle: '這個瀏覽器不能儲存手機資料', bindNoStorage: '這個瀏覽器無法儲存手機資料（可能是私密瀏覽，或儲存空間被關閉）。請改用一般的 Safari 視窗（不要用私密瀏覽）重新打開本頁；如果還是不行，請找主管。',
       bindErrTitle: '無法確認這支手機', bindRetry: '重試', bindStale: '這支手機的綁定已經失效，請讓店裡打卡人員重新幫你綁定。',
       bindSaveFail: '綁定已完成，但這支手機存不下資料。請不要用私密瀏覽，再按一次「是我」。',
-      resetBtn: '清除 indexDB', resetTitle: '清除這支手機的資料', resetText: '要清除這支手機上的打卡設定（綁定資料、姓名工號、臉部設定），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的綁定與臉部資料會被刪除，這支手機上的臉部辨識模型也會刪除，下次掃臉時會重新下載，要重新綁定才能打卡。',
-      resetCancel: '取消', resetOk: '清除', resetDone: 'OK', resetWorking: '清除中…', resetFailLocal: '清除沒有完成：這支手機上的資料沒有清乾淨。請按 OK，再重新按一次清除；還是不行請通知主管。', resetFailModel: '這支手機的打卡資料已清除，但臉部辨識模型的快取沒有清乾淨。下次掃臉可能還是用舊的模型。請按 OK；必要時再清除一次。', resetDoneLocal: '已清除這支手機上的本機資料。伺服器上的綁定這次沒有改成「停用」，請通知主管。',
+      resetBtn: '清除 indexDB', resetTitle: '清除這支手機的資料', resetText: '要清除這支手機上的打卡設定（綁定資料、姓名工號），並讓伺服器停用這支手機的綁定嗎？清除後，這支手機的本機綁定資料會被刪除，需要重新綁定才能打卡。',
+      resetCancel: '取消', resetOk: '清除', resetDone: 'OK', resetWorking: '清除中…', resetFailLocal: '清除沒有完成：這支手機上的資料沒有清乾淨。請按 OK，再重新按一次清除；還是不行請通知主管。', resetFailModel: '這支手機的打卡資料已清除，但部分本機快取沒有清乾淨。請按 OK；必要時再清除一次。', resetDoneLocal: '已清除這支手機上的本機資料。伺服器上的綁定這次沒有改成「停用」，請通知主管。',
       resetDoneBound: '已清除這支手機的資料，伺服器上的綁定已改成「停用」。請重新綁定。', resetDoneNone: '伺服器上這支手機沒有綁定任何員工；已清除這支手機上的本機資料。',
       pickTitle: '請選擇要打卡的店', storePickTitle: '請選擇店別', storePickLocating: '正在用位置判斷店別…', storePickAuto: '已依位置選定：{store}', pickText: '這個測試網址不檢查位置。請選這次要打卡的店。打卡會寫進正式的打卡紀錄。',
       pickChange: '更換店別', pickPending: '請先選擇要打卡的店',
@@ -574,18 +574,18 @@
       modelFail: '臉部辨識載入失敗，請確認網路後重新打開。',
       needConsent: '請先勾選「我已了解並同意」。', needFields: '請填寫名字、姓氏和工號。',
       analyzing: '正在手機上分析臉部…', noFace: '沒有偵測到臉，請正對鏡頭、光線充足再拍一次。',
-      manyFaces: '畫面裡有 {n} 張臉，請只拍自己一個人。', faceFail: '臉部分析失敗，請再拍一次。',
+      manyFaces: '畫面裡有 {n} 張臉，請只拍自己一個人。', faceFail: '打卡時發生錯誤，請再試一次。',
       storageFail: '這支手機無法儲存設定（可能是無痕模式），請改用一般模式。',
       netFail: '連線失敗，請確認網路後再試一次。',
-      migrated: '已把這支手機原本的設定（姓名、工號、臉部特徵）搬到新版網頁。Face ID 要重新設定一次。',
-      setupDone: '設定完成。請選上班或下班，再按自研掃描或 Face ID 打卡。', setupServerFail: '臉部已存在這支手機，但姓名和工號沒有送到伺服器：{e}',
+      migrated: '已把這支手機原本的打卡設定（姓名、工號）搬到新版網頁。',
+      setupDone: '設定完成。請選上班或下班，再按掃描 QR code 打卡。', setupServerFail: '本機設定已儲存，但姓名和工號沒有送到伺服器：{e}',
       mismatch: '臉部比對不符（差異 {d}，需 ≤ {t}），沒有打卡。請本人再拍一次。',
-      locating: '比對通過，正在確認位置…', sending: '正在送出…',
+      locating: 'QR code 正確，正在確認位置…', sending: '正在送出…',
       inOk: '上班打卡成功', outOk: '下班打卡成功', okLine: '{date} {time}（CST）· {store}',
       inFail: '打卡失敗，位置不對', outFail: '打卡失敗，位置不對',
       locFar: '你離 {store} 約 {m} 公尺，需在 {r} 公尺內。', locNoFix: '無法取得位置，請打開定位後再試。',
       locDenied: '定位被拒絕，請在設定允許這個網頁使用位置後再試。',
-      sendFail: '送出失敗，請確認網路後再試。', reenrollConfirm: '會刪除這支手機上的員工資料、臉部特徵和 Face ID 紀錄，確定嗎？',
+      sendFail: '送出失敗，請確認網路後再試。', reenrollConfirm: '會刪除這支手機上的員工資料和綁定紀錄，確定嗎？',
       reenrollStart: '這支手機的資料已刪除，請重新設定。', duplicate: '剛剛已經打過卡了。',
       setupSave: '儲存，下一步', setupNoCam: '這一頁只輸入資料，不會開鏡頭。', typeIn: '上班', typeOut: '下班',
       checkInFail: '打卡失敗', checkOutFail: '打卡失敗', subScanFirst: '{type} · 第一次會存臉部特徵', subScan: '{type} · 掃描比對',
@@ -623,8 +623,8 @@
       bindNoStorageTitle: 'This browser cannot store phone data', bindNoStorage: 'This browser cannot store data on the phone (private browsing, or storage is turned off). Please open this page in a normal Safari window (not private browsing). If it still fails, ask your manager.',
       bindErrTitle: 'Could not check this phone', bindRetry: 'Retry', bindStale: 'This phone\'s binding is no longer active. Please ask the store\'s check-in staff to bind it again.',
       bindSaveFail: 'The binding was saved, but this phone could not store the data. Do not use private browsing, then tap "This is me" again.',
-      resetBtn: 'Clear indexDB', resetTitle: 'Clear this phone\'s data', resetText: 'Clear the check-in setup on this phone (binding data, name and ID, face setup) and have the server mark this phone\'s binding as disabled? This phone\'s binding and face data will be erased, the face-recognition model on this phone will also be deleted and will download again next time, and you must bind again to punch.',
-      resetCancel: 'Cancel', resetOk: 'Clear', resetDone: 'OK', resetWorking: 'Clearing…', resetFailLocal: 'The clear did not finish: data on this phone was not fully erased. Tap OK and try clearing again; if it still fails, tell your manager.', resetFailModel: 'The check-in data on this phone was cleared, but the face-recognition model cache could not be fully deleted. The next scan may still use the old model. Tap OK; try clearing again if needed.', resetDoneLocal: 'Local data on this phone was cleared. The binding on the server could not be disabled this time. Please tell your manager.',
+      resetBtn: 'Clear indexDB', resetTitle: 'Clear this phone\'s data', resetText: 'Clear the check-in setup on this phone (binding data, name and ID) and have the server mark this phone\'s binding as disabled? This phone\'s local binding data will be deleted, and you must bind again to punch.',
+      resetCancel: 'Cancel', resetOk: 'Clear', resetDone: 'OK', resetWorking: 'Clearing…', resetFailLocal: 'The clear did not finish: data on this phone was not fully erased. Tap OK and try clearing again; if it still fails, tell your manager.', resetFailModel: 'The check-in data on this phone was cleared, but some local cache could not be fully deleted. Tap OK; try clearing again if needed.', resetDoneLocal: 'Local data on this phone was cleared. The binding on the server could not be disabled this time. Please tell your manager.',
       resetDoneBound: 'This phone\'s data was cleared and the binding on the server is now disabled. Please bind again.', resetDoneNone: 'No employee is bound to this phone on the server. Local data on this phone was cleared.',
       pickTitle: 'Choose the store to clock in', storePickTitle: 'Choose your store', storePickLocating: 'Finding your store from your location…', storePickAuto: 'Selected from your location: {store}', pickText: 'This test website does not check your location. Choose the store for this punch. The punch is saved to the real Check-in Record.',
       pickChange: 'Change store', pickPending: 'Please choose a store first',
@@ -649,18 +649,18 @@
       modelFail: 'Face recognition failed to load. Check your connection and reopen.',
       needConsent: 'Please tick "I understand and agree" first.', needFields: 'Please fill in first name, last name and employee ID.',
       analyzing: 'Checking your face on this phone…', noFace: 'No face found. Face the camera in good light and try again.',
-      manyFaces: '{n} faces in the picture. Only you, please.', faceFail: 'Face check failed. Please try again.',
+      manyFaces: '{n} faces in the picture. Only you, please.', faceFail: 'Something went wrong while clocking. Please try again.',
       storageFail: 'This phone cannot save the setup (private mode?). Use normal browsing.',
       netFail: 'Connection failed. Check your network and try again.',
-      migrated: 'Your earlier setup on this phone (name, ID, face data) was moved to the new page. Set up Face ID once again.',
-      setupDone: 'Setup done. Pick check in or check out, then tap Custom scan or Face ID.', setupServerFail: 'Face saved on this phone, but name and ID did not reach the server: {e}',
+      migrated: 'Your earlier clock-in setup on this phone (name, ID) was moved to the new page.',
+      setupDone: 'Setup done. Pick check in or check out, then tap Scan QR code to clock.', setupServerFail: 'Setup is saved on this phone, but name and ID did not reach the server: {e}',
       mismatch: 'Face does not match (distance {d}, needs ≤ {t}). Not clocked. Please try again yourself.',
-      locating: 'Face matched. Checking location…', sending: 'Sending…',
+      locating: 'QR code OK. Checking location…', sending: 'Sending…',
       inOk: 'Check in successful', outOk: 'Check out successful', okLine: '{date} {time} (CST) · {store}',
       inFail: 'Check in fail, location is not right', outFail: 'Check out fail, location is not right',
       locFar: 'You are about {m} m from {store}; you must be within {r} m.', locNoFix: 'Could not get your location. Turn on Location and try again.',
       locDenied: 'Location was denied. Allow this page to use your location and try again.',
-      sendFail: 'Could not send. Check your connection and try again.', reenrollConfirm: 'This deletes the employee details, face features and Face ID record on this phone. Continue?',
+      sendFail: 'Could not send. Check your connection and try again.', reenrollConfirm: 'This deletes the employee details and binding record on this phone. Continue?',
       reenrollStart: 'Data on this phone deleted. Please set up again.', duplicate: 'You just clocked.',
       setupSave: 'Save and continue', setupNoCam: 'This page only takes your details. The camera does not turn on.', typeIn: 'Check in', typeOut: 'Check out',
       checkInFail: 'Check in fail', checkOutFail: 'Check out fail', subScanFirst: '{type} · first scan saves your face features', subScan: '{type} · scan match',
@@ -698,8 +698,8 @@
       bindNoStorageTitle: 'Este navegador no puede guardar datos', bindNoStorage: 'Este navegador no puede guardar datos en el teléfono (navegación privada o almacenamiento desactivado). Abra esta página en una ventana normal de Safari (sin navegación privada). Si sigue fallando, avise a su gerente.',
       bindErrTitle: 'No se pudo revisar este teléfono', bindRetry: 'Reintentar', bindStale: 'La vinculación de este teléfono ya no está activa. Pida al personal de registro que lo vincule de nuevo.',
       bindSaveFail: 'La vinculación se guardó, pero este teléfono no pudo guardar los datos. No use navegación privada y toque "Soy yo" otra vez.',
-      resetBtn: 'Borrar indexDB', resetTitle: 'Borrar los datos de este teléfono', resetText: '¿Borrar la configuración de registro de este teléfono (vinculación, nombre y número, rostro) y desactivar la vinculación en el servidor? Se borrarán la vinculación y los datos del rostro de este teléfono, también se borrará el modelo de reconocimiento facial de este teléfono y se descargará de nuevo la próxima vez, y habrá que vincular de nuevo para registrar.',
-      resetCancel: 'Cancelar', resetOk: 'Borrar', resetDone: 'OK', resetWorking: 'Borrando…', resetFailLocal: 'El borrado no terminó: los datos de este teléfono no se borraron por completo. Toque OK e intente de nuevo; si sigue fallando, avise a su gerente.', resetFailModel: 'Se borraron los datos de registro de este teléfono, pero no se pudo borrar por completo la caché del modelo de reconocimiento facial. El próximo escaneo puede seguir usando el modelo anterior. Toque OK; si hace falta, borre de nuevo.', resetDoneLocal: 'Se borraron los datos locales de este teléfono. No se pudo desactivar la vinculación en el servidor esta vez. Avise a su gerente.',
+      resetBtn: 'Borrar indexDB', resetTitle: 'Borrar los datos de este teléfono', resetText: '¿Borrar la configuración de registro de este teléfono (vinculación, nombre y número) y desactivar la vinculación en el servidor? Se borrarán los datos de vinculación guardados en este teléfono y habrá que vincular de nuevo para registrar.',
+      resetCancel: 'Cancelar', resetOk: 'Borrar', resetDone: 'OK', resetWorking: 'Borrando…', resetFailLocal: 'El borrado no terminó: los datos de este teléfono no se borraron por completo. Toque OK e intente de nuevo; si sigue fallando, avise a su gerente.', resetFailModel: 'Se borraron los datos de registro de este teléfono, pero no se pudo borrar por completo parte de la caché local. Toque OK; si hace falta, borre de nuevo.', resetDoneLocal: 'Se borraron los datos locales de este teléfono. No se pudo desactivar la vinculación en el servidor esta vez. Avise a su gerente.',
       resetDoneBound: 'Se borraron los datos de este teléfono y la vinculación en el servidor quedó desactivada. Vincule de nuevo.', resetDoneNone: 'Ningún empleado está vinculado a este teléfono en el servidor. Se borraron los datos locales del teléfono.',
       pickTitle: 'Elija la tienda para registrar', storePickTitle: 'Elija su tienda', storePickLocating: 'Buscando su tienda con su ubicación…', storePickAuto: 'Seleccionada según su ubicación: {store}', pickText: 'Este sitio de prueba no comprueba la ubicación. Elija la tienda de este registro. El registro se guarda en el Check-in Record real.',
       pickChange: 'Cambiar tienda', pickPending: 'Primero elija una tienda',
@@ -724,20 +724,20 @@
       modelFail: 'No se pudo cargar el reconocimiento facial. Revise la conexión y vuelva a abrir.',
       needConsent: 'Primero marque "Entiendo y acepto".', needFields: 'Escriba nombre, apellido y número de empleado.',
       analyzing: 'Revisando su cara en este teléfono…', noFace: 'No se detectó ninguna cara. Mire a la cámara con buena luz e intente otra vez.',
-      manyFaces: 'Hay {n} caras en la foto. Solo usted, por favor.', faceFail: 'Falló la revisión facial. Intente otra vez.',
+      manyFaces: 'Hay {n} caras en la foto. Solo usted, por favor.', faceFail: 'Ocurrió un error al marcar. Intente otra vez.',
       storageFail: 'Este teléfono no puede guardar la configuración (¿modo privado?). Use el modo normal.',
       netFail: 'Falló la conexión. Revise su red e intente de nuevo.',
-      migrated: 'La configuración anterior de este teléfono (nombre, ID, datos de la cara) se pasó a la página nueva. Configure Face ID otra vez.',
-      setupDone: 'Configuración lista. Elija entrada o salida y toque Escaneo propio o Face ID.', setupServerFail: 'La cara quedó en este teléfono, pero el nombre y número no llegaron al servidor: {e}',
+      migrated: 'La configuración de registro anterior de este teléfono (nombre, ID) se pasó a la página nueva.',
+      setupDone: 'Configuración lista. Elija entrada o salida y toque Escanear código QR para marcar.', setupServerFail: 'La configuración se guardó en este teléfono, pero el nombre y el número no llegaron al servidor: {e}',
       mismatch: 'La cara no coincide (distancia {d}, debe ser ≤ {t}). No se marcó. Intente otra vez.',
-      locating: 'Cara correcta. Revisando ubicación…', sending: 'Enviando…',
+      locating: 'Código QR correcto. Revisando ubicación…', sending: 'Enviando…',
       inOk: 'Entrada registrada', outOk: 'Salida registrada', okLine: '{date} {time} (CST) · {store}',
       inFail: 'Fallo al marcar entrada, la ubicación no es correcta', outFail: 'Fallo al marcar salida, la ubicación no es correcta',
       locFar: 'Está a unos {m} m de {store}; debe estar a menos de {r} m.', locNoFix: 'No se pudo obtener la ubicación. Active la ubicación e intente otra vez.',
       locDenied: 'Se negó la ubicación. Permita que esta página use su ubicación e intente otra vez.',
-      sendFail: 'No se pudo enviar. Revise la conexión e intente otra vez.', reenrollConfirm: 'Esto borra los datos del empleado, los rasgos faciales y el registro de Face ID de este teléfono. ¿Continuar?',
+      sendFail: 'No se pudo enviar. Revise la conexión e intente otra vez.', reenrollConfirm: 'Esto borra los datos del empleado y el registro de vinculación de este teléfono. ¿Continuar?',
       reenrollStart: 'Datos de este teléfono borrados. Configure otra vez.', duplicate: 'Acaba de marcar.',
-      setupSave: 'Guardar y seguir', setupNoCam: 'Esta página solo pide sus datos. La cámara no se enciende.', typeIn: 'Entrada', typeOut: 'Salida',
+      setupSave: 'Guardar y continuar', setupNoCam: 'Esta página solo pide sus datos. La cámara no se enciende.', typeIn: 'Entrada', typeOut: 'Salida',
       checkInFail: 'Fallo al marcar entrada', checkOutFail: 'Fallo al marcar salida', subScanFirst: '{type} · el primer escaneo guarda su cara', subScan: '{type} · comparar escaneo',
       subFaceIdFirst: '{type} · la primera vez crea una llave de acceso', subFaceId: '{type} · verificar con Face ID',
       firstScanSaved: 'Su primer escaneo se guardó como sus rasgos faciales (solo en este teléfono).', firstFaceIdSaved: 'Se creó una llave de acceso de Face ID en este teléfono.',
@@ -797,13 +797,13 @@
   var C10_I18N = {
     zh: {
       consent1: '打卡時用前鏡頭掃臉確認本人，比對只在這支手機上做。臉部資料只存在這支手機（IndexedDB），照片和臉部資料都不會上傳。',
-      setupNoCam: '這一頁只輸入資料；下一步要掃臉，掃臉成功才算設定完成。', setupSave: '儲存，下一步（掃臉）',
+      setupNoCam: '這一頁只輸入資料；下一步要掃臉，掃臉成功才算設定完成。', setupSave: '儲存，下一步',
       faceTitle: '第二步：臉部掃描', faceIntro: '要完成第一次設定，必須先掃臉成功。臉部資料只存在這支手機（IndexedDB），照片和臉部資料都不會上傳。沒有掃臉成功就不能打卡。',
       faceStart: '開始掃臉', faceBack: '上一步，修改資料',
       enrollCancelled: '已取消掃臉。設定還沒完成，不能打卡。請再按「開始掃臉」。', enrollFail: '設定還沒完成，不能打卡。',
-      faceSaveFail: '臉部資料存不進這支手機（可能是私密瀏覽或儲存空間被關閉）。設定還沒完成。請改用一般 Safari 視窗再試。',
-      setupIncomplete: '這支手機的設定不完整（缺少員工資料或臉部資料），請重新完成第一次設定。',
-      setupDone: '設定完成。請按下面的大按鈕，掃臉打卡。', setupServerFail: '設定已存在這支手機，但姓名和工號沒有送到伺服器：{e}',
+      faceSaveFail: '設定資料存不進這支手機（可能是私密瀏覽或儲存空間被關閉）。設定還沒完成。請改用一般 Safari 視窗再試。',
+      setupIncomplete: '這支手機的設定不完整（缺少員工資料或綁定資料），請重新完成第一次設定。',
+      setupDone: '設定完成。請選上班或下班，再按掃描 QR code 打卡。', setupServerFail: '本機設定已儲存，但姓名和工號沒有送到伺服器：{e}',
       notMe: '非本人，無法使用此手機打卡', notMeSub: '比對距離 {d}（門檻 {t}）',
       faceMissing: '這支手機沒有你的臉部資料，請重新完成第一次設定。',
       punchTitleIn: '上班打卡', punchTitleOut: '下班打卡', punchTitleWait: '今天已上班打卡', punchTitleDone: '今天已完成打卡',
@@ -811,7 +811,7 @@
       scanInBtn: '掃碼上班', scanOutBtn: '掃碼下班', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
       waitNote: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', doneNote: '今天已完成：上班 {inT}，下班 {outT}。',
       offlineNote: '目前連不上伺服器，姓名顯示的是這支手機上存的資料。', redoBtn: '重新做第一次設定',
-      redoConfirm: '會刪除這支手機上的員工資料、臉部資料和綁定紀錄，然後重新做第一次設定。確定嗎？', redoStart: '這支手機的資料已刪除，請重新做第一次設定。',
+      redoConfirm: '會刪除這支手機上的員工資料和綁定紀錄，重新開始設定，確定嗎？', redoStart: '這支手機的資料已刪除，請重新做第一次設定。',
       scanUnsupported: '這個瀏覽器不能開鏡頭，無法掃臉。請改用 iPhone 的 Safari，或找主管。',
       scanBlocked: '無法開啟鏡頭：可能剛剛按了「不允許」（iPhone 可到「設定 › Safari › 相機」改成「詢問」或「允許」）。',
       scanDenied: '相機權限被拒絕。請到「設定 › Safari › 相機」允許後再試。', scanNoCam: '找不到可用的前鏡頭，無法掃臉。',
@@ -819,13 +819,13 @@
     },
     en: {
       consent1: 'To check you in, the front camera scans your face. The match happens only on this phone. Your face data stays on this phone (IndexedDB); photos and face data are never uploaded.',
-      setupNoCam: 'This page only takes your details. The next step is a face scan; setup is complete only after the scan succeeds.', setupSave: 'Save and continue (face scan)',
+      setupNoCam: 'This page only takes your details. The next step is a face scan; setup is complete only after the scan succeeds.', setupSave: 'Save and continue',
       faceTitle: 'Step 2: Face scan', faceIntro: 'To finish first-time setup you must complete a face scan. Your face data stays on this phone (IndexedDB); photos and face data are never uploaded. You cannot clock in until the scan succeeds.',
       faceStart: 'Start face scan', faceBack: 'Back, edit my details',
       enrollCancelled: 'Face scan cancelled. Setup is not finished and you cannot clock in. Tap "Start face scan" again.', enrollFail: 'Setup is not finished and you cannot clock in.',
-      faceSaveFail: 'The face data could not be saved on this phone (private browsing, or storage is off). Setup is not finished. Please use a normal Safari window and try again.',
-      setupIncomplete: 'Setup on this phone is incomplete (employee details or face data missing). Please do the first-time setup again.',
-      setupDone: 'Setup done. Tap the big button below and scan your face to clock.', setupServerFail: 'Setup is saved on this phone, but name and ID did not reach the server: {e}',
+      faceSaveFail: 'The setup data could not be saved on this phone (private browsing, or storage is off). Setup is not finished. Please use a normal Safari window and try again.',
+      setupIncomplete: 'Setup on this phone is incomplete (employee or binding data missing). Please do the first-time setup again.',
+      setupDone: 'Setup done. Pick check in or check out, then tap Scan QR code to clock.', setupServerFail: 'Setup is saved on this phone, but name and ID did not reach the server: {e}',
       notMe: 'Not the registered person. This phone cannot be used to clock in.', notMeSub: 'Match distance {d} (limit {t})',
       faceMissing: 'This phone has no face data for you. Please do the first-time setup again.',
       punchTitleIn: 'Check in', punchTitleOut: 'Check out', punchTitleWait: 'Checked in today', punchTitleDone: 'Done for today',
@@ -833,7 +833,7 @@
       scanInBtn: 'Scan to Clock In', scanOutBtn: 'Scan to Clock Out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
       waitNote: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', doneNote: 'Done for today: checked in {inT}, checked out {outT}.',
       offlineNote: 'Cannot reach the server right now. The name shown is the one saved on this phone.', redoBtn: 'Redo first-time setup',
-      redoConfirm: 'This deletes the employee details, face data and binding record on this phone, then starts first-time setup again. Continue?', redoStart: 'Data on this phone deleted. Please do the first-time setup again.',
+      redoConfirm: 'This deletes the employee details and binding record on this phone and starts setup again. Continue?', redoStart: 'Data on this phone deleted. Please do the first-time setup again.',
       scanUnsupported: 'This browser cannot open the camera, so it cannot scan your face. Use Safari on iPhone, or ask your manager.',
       scanBlocked: 'Cannot open the camera: "Don\'t Allow" may have been tapped (on iPhone: Settings › Safari › Camera › Ask or Allow).',
       scanDenied: 'Camera permission was denied. Allow it in Settings › Safari › Camera and try again.', scanNoCam: 'No usable front camera found, so the face cannot be scanned.',
@@ -841,13 +841,13 @@
     },
     es: {
       consent1: 'Para marcar, la cámara frontal escanea su cara. La comparación se hace solo en este teléfono. Los datos de su cara se quedan en este teléfono (IndexedDB); las fotos y los datos faciales nunca se suben.',
-      setupNoCam: 'Esta página solo pide sus datos. El siguiente paso es el escaneo facial; la configuración termina solo cuando el escaneo funciona.', setupSave: 'Guardar y continuar (escaneo)',
+      setupNoCam: 'Esta página solo pide sus datos. El siguiente paso es el escaneo facial; la configuración termina solo cuando el escaneo funciona.', setupSave: 'Guardar y continuar',
       faceTitle: 'Paso 2: Escaneo facial', faceIntro: 'Para terminar la primera configuración debe completar un escaneo facial. Los datos de su cara se quedan en este teléfono (IndexedDB); las fotos y los datos faciales nunca se suben. No puede marcar hasta que el escaneo funcione.',
       faceStart: 'Empezar escaneo', faceBack: 'Atrás, cambiar mis datos',
       enrollCancelled: 'Escaneo cancelado. La configuración no está terminada y no puede marcar. Toque "Empezar escaneo" otra vez.', enrollFail: 'La configuración no está terminada y no puede marcar.',
-      faceSaveFail: 'No se pudieron guardar los datos faciales en este teléfono (navegación privada o almacenamiento desactivado). La configuración no está terminada. Use una ventana normal de Safari e intente otra vez.',
-      setupIncomplete: 'La configuración de este teléfono está incompleta (faltan datos del empleado o de la cara). Haga la primera configuración otra vez.',
-      setupDone: 'Configuración lista. Toque el botón grande de abajo y escanee su cara para marcar.', setupServerFail: 'La configuración se guardó en este teléfono, pero el nombre y el número no llegaron al servidor: {e}',
+      faceSaveFail: 'No se pudieron guardar los datos de configuración en este teléfono (navegación privada o almacenamiento desactivado). La configuración no está terminada. Use una ventana normal de Safari e intente otra vez.',
+      setupIncomplete: 'La configuración de este teléfono está incompleta (faltan datos del empleado o de la vinculación). Haga la primera configuración otra vez.',
+      setupDone: 'Configuración lista. Elija entrada o salida y toque Escanear código QR para marcar.', setupServerFail: 'La configuración se guardó en este teléfono, pero el nombre y el número no llegaron al servidor: {e}',
       notMe: 'No es la persona registrada. No se puede usar este teléfono para marcar.', notMeSub: 'Distancia {d} (límite {t})',
       faceMissing: 'Este teléfono no tiene sus datos faciales. Haga la primera configuración otra vez.',
       punchTitleIn: 'Marcar entrada', punchTitleOut: 'Marcar salida', punchTitleWait: 'Entrada marcada hoy', punchTitleDone: 'Listo por hoy',
@@ -855,7 +855,7 @@
       scanInBtn: 'Escanear para entrar', scanOutBtn: 'Escanear para salir', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
       waitNote: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', doneNote: 'Listo por hoy: entrada {inT}, salida {outT}.',
       offlineNote: 'No hay conexión con el servidor. El nombre mostrado es el guardado en este teléfono.', redoBtn: 'Repetir la primera configuración',
-      redoConfirm: 'Se borrarán los datos del empleado, los datos faciales y el registro de vinculación de este teléfono, y se empezará de nuevo. ¿Continuar?', redoStart: 'Se borraron los datos de este teléfono. Haga la primera configuración otra vez.',
+      redoConfirm: 'Se borrarán los datos del empleado y el registro de vinculación de este teléfono, y se empezará de nuevo. ¿Continuar?', redoStart: 'Se borraron los datos de este teléfono. Haga la primera configuración otra vez.',
       scanUnsupported: 'Este navegador no puede abrir la cámara, así que no puede escanear su cara. Use Safari en iPhone o hable con su gerente.',
       scanBlocked: 'No se pudo abrir la cámara: quizá se tocó "No permitir" (en iPhone: Ajustes › Safari › Cámara › Preguntar o Permitir).',
       scanDenied: 'Se negó el permiso de la cámara. Permítalo en Ajustes › Safari › Cámara e intente otra vez.', scanNoCam: 'No se encontró una cámara frontal utilizable, no se puede escanear la cara.',
@@ -909,9 +909,9 @@
   };
   Object.keys(C23_I18N).forEach(function (l) { Object.keys(C23_I18N[l]).forEach(function (k) { I18N[l][k] = C23_I18N[l][k]; }); });
   var C24_I18N = {
-    zh: { dlPrep: '正在準備人臉辨識（第 {n}／{m} 步）', dlStep1: '載入辨識程式', dlStep2: '啟動 WebGL 運算', dlStep3: '用下載的資料建立辨識模型', dlStep4: '預熱（第一次較久）', dlPrepFail: '準備人臉辨識在第 {n} 步失敗，請按「重試」。' },
-    en: { dlPrep: 'Preparing face recognition (step {n}/{m})', dlStep1: 'Loading the recognition engine', dlStep2: 'Starting the WebGL backend', dlStep3: 'Building the models from the downloaded data', dlStep4: 'Warming up (slower the first time)', dlPrepFail: 'Preparing face recognition failed at step {n}. Tap Retry.' },
-    es: { dlPrep: 'Preparando reconocimiento facial (paso {n}/{m})', dlStep1: 'Cargando el motor de reconocimiento', dlStep2: 'Iniciando el motor WebGL', dlStep3: 'Creando los modelos con los datos descargados', dlStep4: 'Calentando (la primera vez tarda más)', dlPrepFail: 'Falló la preparación del reconocimiento facial en el paso {n}. Toque Reintentar.' }
+    zh: { dlPrep: '正在準備打卡功能（第 {n}／{m} 步）', dlStep1: '載入辨識程式', dlStep2: '啟動 WebGL 運算', dlStep3: '用下載的資料建立辨識模型', dlStep4: '預熱（第一次較久）', dlPrepFail: '準備打卡功能在第 {n} 步失敗，請按「重試」。' },
+    en: { dlPrep: 'Preparing clock-in (step {n}/{m})', dlStep1: 'Loading the recognition engine', dlStep2: 'Starting the WebGL backend', dlStep3: 'Building the models from the downloaded data', dlStep4: 'Warming up (slower the first time)', dlPrepFail: 'Preparing clock-in failed at step {n}. Tap Retry.' },
+    es: { dlPrep: 'Preparando el registro (paso {n}/{m})', dlStep1: 'Cargando el motor de reconocimiento', dlStep2: 'Iniciando el motor WebGL', dlStep3: 'Creando los modelos con los datos descargados', dlStep4: 'Calentando (la primera vez tarda más)', dlPrepFail: 'Falló la preparación del registro en el paso {n}. Toque Reintentar.' }
   };
   Object.keys(C24_I18N).forEach(function (l) { Object.keys(C24_I18N[l]).forEach(function (k) { I18N[l][k] = C24_I18N[l][k]; }); });
   C10_I18N.zh.clockZone = '店內時間（美國中部）'; C10_I18N.en.clockZone = 'Store time (US Central)'; C10_I18N.es.clockZone = 'Hora de la tienda (Central, EE. UU.)';
@@ -4021,6 +4021,14 @@
     state.bind = kind; $('bind-wait-title').textContent = title; $('bind-wait-text').textContent = text; $('bind-retry').hidden = !retry; paint();
   }
   
+  /** c30-qr10：綁定成功／復原綁定時，用伺服器回傳的員工資料建立完整的本機設定紀錄（臉部特徵欄位沿用 c30-nf 的 128 個 0 佔位值）。 */
+  function qr10BoundEnroll_(emp, dev) {
+    var lang = (emp && emp.lang && I18N[emp.lang]) ? emp.lang : (state.lang || 'zh');
+    var g = emp && (emp.gender === 'M' || emp.gender === 'F') ? emp.gender : '';
+    return { v: 1, employeeId: String(emp.employeeId), firstName: String(emp.firstName || ''), lastName: String(emp.lastName || ''), lang: lang, gender: g,
+      store: (dev && dev.store) || (STORE ? STORE.id : localStoreId()), enrolledAt: nowText(), threshold: MATCH_THRESHOLD, boundEnroll: 'c30-qr10',
+      face: { descriptor: nfPlaceholderDescriptor_(), at: nowText(), threshold: MATCH_THRESHOLD } };
+  }
   function initBinding() {
     state.localReady = false;
     if (!STORE && !noStoreMode()) { state.bind = 'skip'; state.localReady = true; paint(); return Promise.resolve('skip'); }
@@ -4037,6 +4045,27 @@
           clearStaleMessages();
           state.device = null; state.enroll = null; state.bound = null; state.pending = null; unlockSetupFields(); bindResetForm();
           $('bind-notice').textContent = notice || ''; state.bind = 'need'; state.localReady = true; paint(); return 'need';
+        });
+      }
+      if (!complete && r.rec && !r.enroll && r.rec.employeeId) {   // c30-qr10：本機有綁定紀錄但缺設定紀錄 → 先問伺服器，不直接清掉綁定
+        return server('getDeviceBinding', { store: STORE ? STORE.id : (r.rec.store || localStoreId()), deviceId: r.rec.deviceId, lang: state.lang }).then(function (res) {
+          if (res && res.ok && res.bound && res.employeeId) {
+            if (String(res.employeeId) !== String(r.rec.employeeId)) {   // 伺服器綁的是別人：以伺服器為準，更新本機綁定紀錄
+              var dev10 = { v: 1, deviceId: r.rec.deviceId, employeeId: res.employeeId, name: res.name, store: r.rec.store || (STORE ? STORE.id : localStoreId()), boundAt: res.time || nowText() };
+              return deviceSave(dev10).catch(function () {}).then(function () { state.device = dev10; return qr10Recover_(res, dev10); });
+            }
+            return qr10Recover_(res, r.rec);
+          }
+          if (res && res.ok) return backToSetup(res.error || t('bindStale'));   // 伺服器明確說沒綁定／已停用 → 才清掉
+          state.localReady = true; bindWait('error', t('bindErrTitle'), (res && res.error) || t('netFail'), true); return 'error';   // 伺服器沒給明確答案：不清，讓員工重試
+        }, function () {
+          state.localReady = true; bindWait('error', t('bindErrTitle'), t('netFail'), true); return 'error';   // 連不上伺服器：不清，讓員工重試
+        });
+      }
+      function qr10Recover_(emp, dev) {
+        var enr = qr10BoundEnroll_(emp, dev);
+        return enrollSave(enr).catch(function () {}).then(function () {
+          state.enroll = enr; applyBound(emp); return 'recovered';
         });
       }
       if (!complete) return backToSetup((r.rec || r.hadEnroll || r.leftovers) ? t('setupIncomplete') : '');
@@ -4073,8 +4102,15 @@
       if (!(res && res.ok && res.bound)) { bindSetMsg((res && res.error) || t('sendFail')); return; }
       var rec = { v: 1, deviceId: payload.deviceId, employeeId: res.employeeId, name: res.name, store: STORE ? STORE.id : localStoreId(), boundAt: res.time || nowText() };
       return deviceSave(rec).then(function () {
-        state.device = rec; state.pendingDeviceId = ''; applyBound(res); setStatus(t('bindDone', { name: res.name }), 'ok');
-        if (STANDALONE) state.bindGateP = bindModelGate();   // c29
+        state.device = rec; state.pendingDeviceId = '';
+        // c30-qr10：綁定成功就立刻存完整設定紀錄，關掉或重新整理也不會因為缺設定紀錄而被清掉綁定；直接進入可打卡畫面
+        var enr10 = qr10BoundEnroll_(res, rec);
+        return enrollSave(enr10).catch(function () {}).then(function () {
+          state.enroll = enr10; state.pending = null;
+          try { lsSet('wwd-clock-consent-v1', nowText()); } catch (e10) {}
+          applyBound(res); setStatus(t('bindDone', { name: res.name }), 'ok');
+          if (STANDALONE) state.bindGateP = bindModelGate();   // c29
+        });
       }, function () { bindSetMsg(t('bindSaveFail')); });
     }, function (err) { bindSetMsg((err && err.message) || t('netFail')); }).then(function () { state.bindBusy = false; });
   }
