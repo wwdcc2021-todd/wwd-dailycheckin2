@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr14">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr14">
-<link rel="icon" href="favicon.ico?v=c30-qr14" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr14">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr14">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr14">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr14">
-<script src="config.js?v=c30-qr14"></script>
-<script src="jsqr.js?v=c30-qr14"></script>
+<meta name="wwd-standalone" content="c30-qr15">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr15">
+<link rel="icon" href="favicon.ico?v=c30-qr15" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr15">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr15">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr15">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr15">
+<script src="config.js?v=c30-qr15"></script>
+<script src="jsqr.js?v=c30-qr15"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -238,13 +238,17 @@
   .qr14-idb-clear { margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .qr14-idb-clear[hidden] { display:none; }
   .qr14-idb-msg { color:#8a94a0; font-size:12px; }
+  /* c30-qr15：底部版號旁的「重整」按鈕 */
+  .qr15-reload { display:inline-block; margin:0 0 0 8px; padding:1px 8px; font:inherit; font-size:11px; font-weight:600; letter-spacing:.04em; line-height:1.5;
+    color:#536579; background:transparent; border:1px solid #b9c5d1; border-radius:999px; cursor:pointer; vertical-align:baseline;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 </style>
 </head>
 <body>
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr14" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr15" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -477,8 +481,19 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr14 · 2026-12-18 18:08 CST';
-  (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
+  var APP_VERSION_LABEL = '版本 c30-qr15 · 2026-12-19 11:34 CST';
+  (function () {
+    // c30-qr15：底部版號旁加「重整」按鈕（與版號文字分開；點按鈕不會算進版號連點 5 下開測試模式）
+    var f = document.getElementById('appVersion'); if (!f) return;
+    f.textContent = '';
+    var sp = document.createElement('span'); sp.id = 'appVersionText'; sp.textContent = APP_VERSION_LABEL;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'qr15ReloadBtn'; b.className = 'qr15-reload';
+    b.setAttribute('aria-label', '重新載入最新版本'); b.textContent = '重整';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { window.wwdCheckin2ForceReload_(); } catch (e2) {} });
+    b.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    b.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    f.appendChild(sp); f.appendChild(b);
+  })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
   /** 位置規則（伺服器注入，可用指令碼屬性改）：距離 − min(誤差, accuracyMaxM) ≤ radiusM 才通過。 */
@@ -4730,6 +4745,62 @@
       try { history.replaceState(null, '', location.pathname + String(location.search).replace(/([?&])reset=1(&|$)/, function (m, a, b) { return b ? a : ''; }).replace(/\?$/, '') + (location.hash || '')); } catch (e) {}
     }
   }
+})();
+</script>
+<script>
+/* c30-qr15：每次打開／回到前景時繞過快取檢查 version.json，發現新版就自動重新載入（保留 ?store= 等網址參數）。 */
+(function () {
+  'use strict';
+  var APP_VERSION_CODE = 'c30-qr15';
+  var CHECK_GAP_MS = 30000, LOOP_GUARD_MS = 60000, GUARD_KEY = 'wwd_qr15_reloaded_to';
+  var lastCheckAt = 0, inFlight = false;
+  function buildUrl_(extra) {
+    var params;
+    try { params = new URLSearchParams(location.search || ''); } catch (e) { params = new URLSearchParams(''); }
+    Object.keys(extra || {}).forEach(function (k) { params.set(k, extra[k]); });
+    var q = params.toString();
+    return location.pathname + (q ? '?' + q : '') + (location.hash || '');
+  }
+  function wwdCheckin2ForceReload_() {
+    var t = String(Date.now()), u;
+    try { u = buildUrl_({ _t: t }); } catch (e) { u = location.pathname + '?_t=' + t; }
+    location.replace(u);
+  }
+  function guardBlocks_(target) {
+    try {
+      var raw = sessionStorage.getItem(GUARD_KEY); if (!raw) return false;
+      var g = JSON.parse(raw);
+      return !!(g && g.v === target && (Date.now() - Number(g.t || 0)) < LOOP_GUARD_MS);
+    } catch (e) { return false; }
+  }
+  function guardSet_(target) { try { sessionStorage.setItem(GUARD_KEY, JSON.stringify({ v: target, t: Date.now() })); } catch (e) {} }
+  function wwdCheckin2UpdateCheck_(initial) {
+    var now = Date.now();
+    if (inFlight) return Promise.resolve('busy');
+    if (!initial && lastCheckAt && (now - lastCheckAt) < CHECK_GAP_MS) return Promise.resolve('throttled');
+    lastCheckAt = now; inFlight = true;
+    var url;
+    try { url = new URL('version.json', location.href); url.search = '?_=' + now; url = url.href; } catch (e0) { url = 'version.json?_=' + now; }
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r || !r.ok) return 'error';
+      return r.json();
+    }).then(function (data) {
+      if (!data || typeof data !== 'object') return data === 'error' ? 'error' : 'noop';
+      var v = (typeof data.version === 'string') ? data.version.trim() : '';
+      if (!v || v === APP_VERSION_CODE) return 'current';
+      if (guardBlocks_(v)) return 'guarded';
+      guardSet_(v);
+      location.replace(buildUrl_({ _v: v, _t: String(Date.now()) }));
+      return 'reloading';
+    }, function () { return 'error'; }).then(function (x) { inFlight = false; return x; }, function () { inFlight = false; return 'error'; });
+  }
+  window.wwdCheckin2ForceReload_ = wwdCheckin2ForceReload_;
+  window.wwdCheckin2UpdateCheck_ = wwdCheckin2UpdateCheck_;
+  window.WWD_CHECKIN2_VERSION_CODE = APP_VERSION_CODE;
+  function start_() { try { wwdCheckin2UpdateCheck_(true); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start_); else start_();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { try { wwdCheckin2UpdateCheck_(false); } catch (e) {} } });
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) { try { wwdCheckin2UpdateCheck_(false); } catch (e2) {} } });
 })();
 </script>
 </body>
