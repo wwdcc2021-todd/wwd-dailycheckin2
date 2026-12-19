@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr15">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr15">
-<link rel="icon" href="favicon.ico?v=c30-qr15" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr15">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr15">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr15">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr15">
-<script src="config.js?v=c30-qr15"></script>
-<script src="jsqr.js?v=c30-qr15"></script>
+<meta name="wwd-standalone" content="c30-qr16">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr16">
+<link rel="icon" href="favicon.ico?v=c30-qr16" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr16">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr16">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr16">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr16">
+<script src="config.js?v=c30-qr16"></script>
+<script src="jsqr.js?v=c30-qr16"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -242,13 +242,17 @@
   .qr15-reload { display:inline-block; margin:0 0 0 8px; padding:1px 8px; font:inherit; font-size:11px; font-weight:600; letter-spacing:.04em; line-height:1.5;
     color:#536579; background:transparent; border:1px solid #b9c5d1; border-radius:999px; cursor:pointer; vertical-align:baseline;
     -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  /* c30-qr16：下班打卡時，打卡大按鈕改橘色底＋黑色粗體（Todd 13:07 改為黑字）；上班打卡維持原本顏色 */
+  #scan-btn.qr16-out { background:#f97316; color:#000000; font-weight:700; }
+  #scan-btn.qr16-out:hover, #scan-btn.qr16-out:active { background:#ea580c; }
+  #scan-btn.qr16-out small { color:#000000; }
 </style>
 </head>
 <body>
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr15" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr16" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -481,7 +485,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr15 · 2026-12-19 11:34 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr16 · 2026-12-19 13:07 CST';
   (function () {
     // c30-qr15：底部版號旁加「重整」按鈕（與版號文字分開；點按鈕不會算進版號連點 5 下開測試模式）
     var f = document.getElementById('appVersion'); if (!f) return;
@@ -3276,6 +3280,7 @@
       if (v.mode === 'norecord') { $('result').hidden = true; $('dist-note').hidden = true; }   
       $('punch-row').hidden = !showRow;
       $('scan-label').textContent = t(v.mode === 'checkout' ? 'scanOutBtn' : 'scanInBtn');
+      $('scan-btn').classList.toggle('qr16-out', v.mode === 'checkout');   // c30-qr16：下班打卡按鈕橘色
       $('scan-sub').textContent = '';
       $('faceid-btn').hidden = !FACEID_ENABLED;
       var note = $('punch-note');
@@ -4751,7 +4756,7 @@
 /* c30-qr15：每次打開／回到前景時繞過快取檢查 version.json，發現新版就自動重新載入（保留 ?store= 等網址參數）。 */
 (function () {
   'use strict';
-  var APP_VERSION_CODE = 'c30-qr15';
+  var APP_VERSION_CODE = 'c30-qr16';
   var CHECK_GAP_MS = 30000, LOOP_GUARD_MS = 60000, GUARD_KEY = 'wwd_qr15_reloaded_to';
   var lastCheckAt = 0, inFlight = false;
   function buildUrl_(extra) {
