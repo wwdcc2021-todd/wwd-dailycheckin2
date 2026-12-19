@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr16">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr16">
-<link rel="icon" href="favicon.ico?v=c30-qr16" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr16">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr16">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr16">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr16">
-<script src="config.js?v=c30-qr16"></script>
-<script src="jsqr.js?v=c30-qr16"></script>
+<meta name="wwd-standalone" content="c30-qr17">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr17">
+<link rel="icon" href="favicon.ico?v=c30-qr17" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr17">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr17">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr17">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr17">
+<script src="config.js?v=c30-qr17"></script>
+<script src="jsqr.js?v=c30-qr17"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -242,7 +242,7 @@
   .qr15-reload { display:inline-block; margin:0 0 0 8px; padding:1px 8px; font:inherit; font-size:11px; font-weight:600; letter-spacing:.04em; line-height:1.5;
     color:#536579; background:transparent; border:1px solid #b9c5d1; border-radius:999px; cursor:pointer; vertical-align:baseline;
     -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-  /* c30-qr16：下班打卡時，打卡大按鈕改橘色底＋黑色粗體（Todd 13:07 改為黑字）；上班打卡維持原本顏色 */
+  /* c30-qr17：下班打卡時，打卡大按鈕改橘色底＋黑色粗體（Todd 13:07 改為黑字）；上班打卡維持原本顏色 */
   #scan-btn.qr16-out { background:#f97316; color:#000000; font-weight:700; }
   #scan-btn.qr16-out:hover, #scan-btn.qr16-out:active { background:#ea580c; }
   #scan-btn.qr16-out small { color:#000000; }
@@ -252,7 +252,7 @@
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr16" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr17" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -315,7 +315,6 @@
     <div class="store-picks" id="store-picks">
       <button type="button" data-store="plano1505" id="pick-plano1505">Plano 1505</button>
       <button type="button" data-store="lewisville2505" id="pick-lewisville2505">Lewisville 2505</button>
-      <button type="button" data-store="fortworth3840" id="pick-fortworth3840">Fort Worth 3840 NE Loop 820</button>
     </div>
   </section>
 
@@ -485,7 +484,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr16 · 2026-12-19 13:07 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr17 · 2026-12-19 14:02 CST';
   (function () {
     // c30-qr15：底部版號旁加「重整」按鈕（與版號文字分開；點按鈕不會算進版號連點 5 下開測試模式）
     var f = document.getElementById('appVersion'); if (!f) return;
@@ -516,9 +515,8 @@
   
   var STORES_LOCAL = {
     plano1505: { id: 'plano1505', label: 'Plano 1505', lat: 33.0199295, lng: -96.7114207 },
-    lewisville2505: { id: 'lewisville2505', label: 'Lewisville 2505', lat: 33.0022266, lng: -96.9655853 },
-    fortworth3840: { id: 'fortworth3840', label: 'Fort Worth 3840', lat: 32.8385931, lng: -97.2922975 }
-  };
+    lewisville2505: { id: 'lewisville2505', label: 'Lewisville 2505', lat: 33.0022266, lng: -96.9655853 }
+  };   // c30-qr17：備援清單只留 open 店；Fort Worth（coming_soon）完全隱藏。營業中店別由 Daily Check getStoresConfigV155（store_codes）動態載入
   var STORE_PARAM = 'none';   // c30-qr3：'none'（沒帶或空的 ?store=）／'valid'／'invalid'
   function storeFromUrl() {
     var m = String(location.search || '').match(/[?&]store(?:=([^&#]*))?(?=&|#|$)/), id = '';
@@ -566,8 +564,7 @@
   var CHECKOUT_MIN_AFTER_IN_MIN = 5;
   var STORE_CLOSING = {
     plano1505: { from: '', to: '' },
-    lewisville2505: { from: '', to: '' },
-    fortworth3840: { from: '', to: '' }
+    lewisville2505: { from: '', to: '' }
   };
   var STORE_CLOSING_DEFAULT = { from: '', to: '' };
   /** 自研掃描參數。臉框位置用「鏡頭原始畫面」座標（前鏡頭 getUserMedia 畫面沒有左右翻轉）： * 臉在原始畫面左邊 = 人偏到自己的右邊 → 提示「請靠左」。MIRROR 設 true 可反過來（iPhone 實測後再定）。 */
@@ -2866,7 +2863,7 @@
   /* ===== c30-qr4：網址沒帶店別（或空的 ?store=）→ 第一頁是選店畫面。
      只用頁面打開時那一次定位（GEO），不另外發定位請求。定位結果只通過一家店 → 自動選；其他情況（定位中、被拒、失敗、不準、都不在範圍、同時在兩家範圍）→ 手動選。
      選定後用 history.replaceState 在網址加上 ?store=<id>、設定 STORE，不重新載入（定位結果保留），之後完全照「網址帶了 ?store=」的流程。 ===== */
-  var STORE_PICK_ORDER = ['plano1505', 'lewisville2505', 'fortworth3840'];
+  var STORE_PICK_ORDER = ['plano1505', 'lewisville2505'];   // c30-qr17：動態
   var STORE_PICK_AUTO_MS = 1500;
   function storePickNeeded() { return STANDALONE && !isTestDomain() && STORE_PARAM === 'none'; }
   function storePickLabel(id) { return id === 'fortworth3840' ? 'Fort Worth 3840 NE Loop 820' : (STORES_LOCAL[id] ? STORES_LOCAL[id].label : id); }
@@ -3280,7 +3277,7 @@
       if (v.mode === 'norecord') { $('result').hidden = true; $('dist-note').hidden = true; }   
       $('punch-row').hidden = !showRow;
       $('scan-label').textContent = t(v.mode === 'checkout' ? 'scanOutBtn' : 'scanInBtn');
-      $('scan-btn').classList.toggle('qr16-out', v.mode === 'checkout');   // c30-qr16：下班打卡按鈕橘色
+      $('scan-btn').classList.toggle('qr16-out', v.mode === 'checkout');   // c30-qr17：下班打卡按鈕橘色
       $('scan-sub').textContent = '';
       $('faceid-btn').hidden = !FACEID_ENABLED;
       var note = $('punch-note');
@@ -3402,9 +3399,8 @@
      測試模式（沿用原本的測試模式：連點底部版號 5 下、輸入測試密碼）才另外提供「從相簿選擇 QR 圖片」。 */
   var QR_STORE_HASHES = {
     'd08cd6ec7c14da6b457cc43ef99e6770ed5f54c9fc97226a1aa951ca65ed0a41': { store_code: '002', store: 'lewisville2505' },
-    'c86cda842f3e8053cbcd10489ed91067579e74c32361e14ec95aa15f03a77cc3': { store_code: '003', store: 'plano1505' },
-    'ffbdb979368502d9ca1fcba9923281b71f906bfa01e4500769060b64197e66b6': { store_code: '004', store: 'fortworth3840' }
-  };
+    'c86cda842f3e8053cbcd10489ed91067579e74c32361e14ec95aa15f03a77cc3': { store_code: '003', store: 'plano1505' }
+  };   // c30-qr17：Fort Worth QR 雜湊移除；open 店的雜湊由 store_codes 動態補上
   var qrSess = null;
   function qrStopCamera(sess) {
     if (!sess) return;
@@ -3877,7 +3873,80 @@
 
   
   var DEVICE_DB = 'wwd-clock-device', DEVICE_OS = 'device', DEVICE_KEY = 'record', DEVICE_LS_KEY = 'wwd-clock-device-v1';
-  var BIND_STORE_IDS = { plano1505: 1, lewisville2505: 1 };   
+  var BIND_STORE_IDS = { plano1505: 1, lewisville2505: 1 };
+
+  /* ===== c30-qr17：店別改讀資料庫 store_codes（Phase 1，Todd 2026-12-19「完全隱藏」）=====
+     Check-in 2 的 Apps Script（clock API）沒有 store_codes，也不改它。這裡直接呼叫 Daily Check 的公開唯讀 RPC
+     getStoresConfigV155（Daily Check Apps Script → Mac /checkin/stores），只拿 status='open' 的店。
+     回傳只有 qr_token_sha256，沒有原始 qr_token。讀不到（例如 Daily Check v155 尚未上線、網路失敗）→ 用上面的備援清單（plano1505、lewisville2505）。
+     以後 store_codes 新增一筆 open 店，選店按鈕、GPS 自動選店、QR 比對、綁定店別都會自動出現，不用改程式。 */
+  var DC_STORES_URL_QR17 = 'https://script.google.com/macros/s/AKfycbzwrwHEcIVgsc1j2_4ve1gTqAdcmCbQl2swSFKyp96Vage-cT0NMyfuxKvzdaO9LZe_/exec';
+  var STORES_QR17_SOURCE = 'builtin';
+  function qr17ApplyStores(list) {
+    if (!list || !list.length) return false;
+    var fresh = {}, order = [], hashes = {}, bind = {}, i;
+    for (i = 0; i < list.length; i++) {
+      var r = list[i] || {}, id = String(r.id || '').trim().toLowerCase();
+      if (!id || !/^[a-z0-9_\-]{1,40}$/.test(id)) continue;
+      if (r.status && r.status !== 'open') continue;
+      var lat = Number(r.lat), lng = Number(r.lng);
+      if (r.lat == null || r.lng == null || !isFinite(lat) || !isFinite(lng)) continue;
+      fresh[id] = { id: id, label: String(r.label || r.fullName || id), fullName: String(r.fullName || r.label || id), lat: lat, lng: lng };
+      order.push(id);
+      var h = String(r.qrTokenSha256 || '').toLowerCase();
+      if (/^[0-9a-f]{64}$/.test(h)) hashes[h] = { store_code: String(r.storeCode || ''), store: id };
+      if (r.bindRequired === true) bind[id] = 1;
+    }
+    if (!order.length) return false;
+    Object.keys(STORES_LOCAL).forEach(function (k) { delete STORES_LOCAL[k]; });
+    order.forEach(function (k) { STORES_LOCAL[k] = fresh[k]; });
+    STORE_PICK_ORDER.length = 0; order.forEach(function (k) { STORE_PICK_ORDER.push(k); });
+    if (Object.keys(hashes).length) {
+      Object.keys(QR_STORE_HASHES).forEach(function (k) { delete QR_STORE_HASHES[k]; });
+      Object.keys(hashes).forEach(function (k) { QR_STORE_HASHES[k] = hashes[k]; });
+    }
+    Object.keys(BIND_STORE_IDS).forEach(function (k) { delete BIND_STORE_IDS[k]; });
+    Object.keys(bind).forEach(function (k) { BIND_STORE_IDS[k] = 1; });
+    // 選店按鈕
+    var box = document.getElementById('store-picks');
+    if (box) {
+      box.innerHTML = '';
+      order.forEach(function (k) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('data-store', k); b.id = 'pick-' + k;
+        b.textContent = fresh[k].fullName || fresh[k].label;
+        box.appendChild(b);
+      });
+    }
+    // 已選的店若已不在 open 清單（例如 ?store=fortworth3840）→ 視為無效店別
+    if (STORE && !STORES_LOCAL[STORE.id]) { STORE = null; STORE_PARAM = 'invalid'; }
+    else if (STORE && STORES_LOCAL[STORE.id]) { var s2 = STORES_LOCAL[STORE.id]; STORE = { id: s2.id, label: s2.fullName || s2.label, lat: s2.lat, lng: s2.lng }; }
+    else if (!STORE && STORE_PARAM === 'invalid') { var again = storeFromUrl(); if (again) STORE = again; }   // 新店的 ?store= 在載入後才認得
+    STORES_QR17_SOURCE = 'dailycheck';
+    try { if (state.storePick && !state.storePickAuto) storePickOnGeo(); } catch (e) {}
+    try { paint(); } catch (e2) {}
+    return true;
+  }
+  function qr17LoadStores() {
+    try {
+      if (typeof fetch !== 'function') return;
+      var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+      var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 8000);
+      fetch(DC_STORES_URL_QR17, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ api: 'dc', v: 1, method: 'getStoresConfigV155', args: [] }), redirect: 'follow',
+        credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (txt) {
+          clearTimeout(timer);
+          var env = null; try { env = JSON.parse(txt); } catch (e) { env = null; }
+          if (env && env.rpc === 1 && env.result && env.result.ok && env.result.qrStores && env.result.qrStores.length) qr17ApplyStores(env.result.qrStores);
+        })
+        .catch(function () { clearTimeout(timer); });
+    } catch (e) {}
+  }
+  qr17LoadStores();
+  /* ===== end c30-qr17 stores ===== */
+   
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function newUuid() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
@@ -4491,8 +4560,10 @@
       if (!isTestDomain()) return;
       state.storePicked = false; paint();
     });
-    Array.prototype.forEach.call(document.querySelectorAll('#store-picks button'), function (b) {
-      b.addEventListener('click', function () { if (state.storePick) { chooseStore(b.getAttribute('data-store')); return; } applyPickedStore(b.getAttribute('data-store')); });
+    if ($('store-picks')) $('store-picks').addEventListener('click', function (ev) {   // c30-qr17：事件委派，動態加入的店別按鈕也能用
+      var b = ev.target && ev.target.closest ? ev.target.closest('button[data-store]') : null;
+      if (!b || !$('store-picks').contains(b)) return;
+      if (state.storePick) { chooseStore(b.getAttribute('data-store')); return; } applyPickedStore(b.getAttribute('data-store'));
     });
     $('reset-btn').addEventListener('click', openResetModal);
     $('reset-cancel').addEventListener('click', closeResetModal);
@@ -4756,7 +4827,7 @@
 /* c30-qr15：每次打開／回到前景時繞過快取檢查 version.json，發現新版就自動重新載入（保留 ?store= 等網址參數）。 */
 (function () {
   'use strict';
-  var APP_VERSION_CODE = 'c30-qr16';
+  var APP_VERSION_CODE = 'c30-qr17';
   var CHECK_GAP_MS = 30000, LOOP_GUARD_MS = 60000, GUARD_KEY = 'wwd_qr15_reloaded_to';
   var lastCheckAt = 0, inFlight = false;
   function buildUrl_(extra) {
