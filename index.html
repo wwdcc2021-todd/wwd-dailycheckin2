@@ -11,15 +11,15 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c30-qr13">
-<link rel="manifest" href="manifest.webmanifest?v=c30-qr13">
-<link rel="icon" href="favicon.ico?v=c30-qr13" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr13">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr13">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr13">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr13">
-<script src="config.js?v=c30-qr13"></script>
-<script src="jsqr.js?v=c30-qr13"></script>
+<meta name="wwd-standalone" content="c30-qr14">
+<link rel="manifest" href="manifest.webmanifest?v=c30-qr14">
+<link rel="icon" href="favicon.ico?v=c30-qr14" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=c30-qr14">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=c30-qr14">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png?v=c30-qr14">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=c30-qr14">
+<script src="config.js?v=c30-qr14"></script>
+<script src="jsqr.js?v=c30-qr14"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -228,13 +228,23 @@
 .qr9-cam.denied label.qr9-photo{background:#b26a00}
 .qr9-cam .qr9-msg{font-weight:700;color:#b3261e}
 .qr9-cam input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  /* c30-qr14：底部 IndexedDB 唯讀檢視（灰字標籤長按 → 測試模式密碼 → 清除 IndexedDB） */
+  .qr14-idb { max-width:560px; margin:10px auto 18px; padding:0 14px; font-size:12px; color:#8a94a0; }
+  .qr14-idb-label { display:inline-block; padding:6px 4px; color:#9aa3ad; font-size:12px; letter-spacing:.3px; cursor:default;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .qr14-idb-dump { display:block; width:100%; box-sizing:border-box; margin:2px 0 0; padding:8px 10px; max-height:160px; min-height:48px;
+    overflow:auto; -webkit-overflow-scrolling:touch; resize:none; border:1px solid #e3e7ec; border-radius:8px; background:#f6f7f9; color:#5b6570;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.45; white-space:pre; }
+  .qr14-idb-clear { margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .qr14-idb-clear[hidden] { display:none; }
+  .qr14-idb-msg { color:#8a94a0; font-size:12px; }
 </style>
 </head>
 <body>
 <header>
   <div class="hdr">
     <div class="hdr-brand">
-      <img src="wwd-logo.png?v=c30-qr13" alt="Wu Wei Din" class="hdr-logo">
+      <img src="wwd-logo.png?v=c30-qr14" alt="Wu Wei Din" class="hdr-logo">
       <div class="hdr-text">
       <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
@@ -398,6 +408,14 @@
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" hidden data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
 <footer id="appVersion"></footer>
+<section class="qr14-idb" id="qr14-idb" aria-label="IndexedDB">
+  <div class="qr14-idb-label" id="qr14-idb-label">IndexedDB</div>
+  <textarea class="qr14-idb-dump" id="qr14-idb-dump" readonly aria-readonly="true" tabindex="0" spellcheck="false" aria-label="IndexedDB contents"></textarea>
+  <div class="qr14-idb-clear" id="qr14-idb-clear" hidden>
+    <button type="button" class="tiny" id="qr14-idb-clear-btn">清除 IndexedDB / Clear IndexedDB</button>
+    <span class="qr14-idb-msg" id="qr14-idb-msg" role="status"></span>
+  </div>
+</section>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -459,7 +477,7 @@
 (function () {
   'use strict';
   /** c30-qr6：底部版號（含建置時間，24 小時制美中時間）。部署時只要改這一行（version.json 的 label 一起改）。 */
-  var APP_VERSION_LABEL = '版本 c30-qr13 · 2026-12-18 17:40 CST';
+  var APP_VERSION_LABEL = '版本 c30-qr14 · 2026-12-18 18:08 CST';
   (function () { var f = document.getElementById('appVersion'); if (f) f.textContent = APP_VERSION_LABEL; })();
   /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
@@ -4475,9 +4493,165 @@
     exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, histHmToMin: histHmToMin, histLunchOverlapMin: histLunchOverlapMin, histNetMinutes: histNetMinutes, histHoursText: histHoursText, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, navigationType: navigationType, shouldKeepLauncherSession: shouldKeepLauncherSession, resetLauncherForNavigate: resetLauncherForNavigate, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, armInlineExpiry: armInlineExpiry, expireInlineSession: expireInlineSession, wipeSessionData: wipeSessionData, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, prefetchStats: function () { return { sent: state.prefetchSent || 0, hits: state.prefetchHits || 0, bootstrapUsed: state.bootstrapUsed, persisted: state.storagePersisted }; }, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveFrame: liveFrame, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender, dl: dl, dlRetry: dlRetry, renderDl: renderDl, DL_KNOWN: DL_KNOWN };
 
+  // ---------- c30-qr14：底部 IndexedDB 唯讀檢視 ----------
+  var qr14Unlock_ = false, qr14Opening_ = false, qr14Timer_ = null, qr14Start_ = null, qr14Moved_ = false, qr14RefreshT_ = null, qr14Seq_ = 0;
+  var QR14_HOLD_MS = 650;
+  function qr14Summary_(v, depth) {
+    depth = depth || 0;
+    if (v === null || v === undefined) return v === undefined ? null : null;
+    if (typeof v === 'string') return v.length > 160 ? v.slice(0, 60) + '…[' + v.length + ' chars]' : v;
+    if (typeof ArrayBuffer !== 'undefined' && (v instanceof ArrayBuffer)) return '[binary ' + v.byteLength + ' bytes]';
+    if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(v) && !(v instanceof DataView)) return '[' + (v.constructor && v.constructor.name || 'typed') + ' ' + v.length + ']';
+    if (typeof Blob !== 'undefined' && v instanceof Blob) return '[Blob ' + v.size + ' bytes]';
+    if (Array.isArray(v) || (typeof Float32Array !== 'undefined' && v instanceof Float32Array)) {
+      var arr = Array.prototype.slice.call(v);
+      if (arr.length > 12 && arr.every(function (x) { return typeof x === 'number'; })) return '[' + arr.length + ' numbers: ' + arr.slice(0, 3).map(function (x) { return Math.round(x * 10000) / 10000; }).join(', ') + ', …]';
+      return arr.map(function (x) { return qr14Summary_(x, depth + 1); });
+    }
+    if (typeof v === 'object') {
+      if (depth > 6) return '[object]';
+      var o = {}; Object.keys(v).forEach(function (k) { o[k] = qr14Summary_(v[k], depth + 1); }); return o;
+    }
+    return v;
+  }
+  /** 只讀：資料庫或 object store 不存在時不建立（不會因為檢視而產生空資料庫）。 */
+  function qr14ReadDb_() {
+    return new Promise(function (resolve) {
+      var idb = null; try { idb = window.indexedDB; } catch (e) { idb = null; }
+      if (!idb) { resolve({ error: 'IndexedDB unavailable' }); return; }
+      var existsP = (typeof idb.databases === 'function') ? idb.databases().then(function (l) { return (l || []).some(function (d) { return d && d.name === DEVICE_DB; }); }, function () { return null; }) : Promise.resolve(null);
+      existsP.then(function (exists) {
+        if (exists === false) { resolve({ missing: true }); return; }
+        var done = false, fin = function (v) { if (done) return; done = true; clearTimeout(tm); resolve(v); };
+        var tm = setTimeout(function () { fin({ error: 'timeout' }); }, 4000);
+        var req; try { req = idb.open(DEVICE_DB); } catch (e2) { fin({ error: String(e2 && e2.message || e2) }); return; }
+        req.onupgradeneeded = function (ev) { if (ev.oldVersion === 0) { try { req.transaction.abort(); } catch (e3) {} } };
+        req.onerror = function () { fin({ missing: true }); };
+        req.onsuccess = function () {
+          var db = req.result;
+          if (done) { try { db.close(); } catch (e4) {} return; }
+          try {
+            var names = Array.prototype.slice.call(db.objectStoreNames);
+            if (!names.length) { db.close(); fin({ stores: {} }); return; }
+            var out = {}, left = names.length;
+            var tx = db.transaction(names, 'readonly');
+            names.forEach(function (nm) {
+              var st = tx.objectStore(nm), rk = st.getAllKeys(), rv = st.getAll();
+              var got = 0, ks, vs;
+              var chk = function () { if (++got < 2) return; var o = {}; ks.forEach(function (k, i) { o[String(k)] = vs[i]; }); out[nm] = o; if (--left === 0) { try { db.close(); } catch (e5) {} fin({ stores: out }); } };
+              rk.onsuccess = function () { ks = rk.result || []; chk(); };
+              rv.onsuccess = function () { vs = rv.result || []; chk(); };
+            });
+            tx.onerror = tx.onabort = function () { try { db.close(); } catch (e6) {} fin({ error: 'read failed' }); };
+          } catch (e7) { try { db.close(); } catch (e8) {} fin({ error: String(e7 && e7.message || e7) }); }
+        };
+      });
+    });
+  }
+  function qr14Refresh_() {
+    var box = $('qr14-idb-dump'); if (!box) return Promise.resolve();
+    var seq = ++qr14Seq_;
+    return qr14ReadDb_().then(function (r) {
+      if (seq !== qr14Seq_) return;
+      var txt;
+      if (r.missing) txt = '{} (empty)';
+      else if (r.error) txt = '(' + r.error + ')';
+      else {
+        var stores = r.stores || {}, names = Object.keys(stores);
+        var dev = stores[DEVICE_OS] || {};
+        var obj = names.length === 1 && names[0] === DEVICE_OS ? dev : stores;
+        txt = Object.keys(obj).length ? JSON.stringify(qr14Summary_(obj), null, 2) : '{} (empty)';
+      }
+      // IndexedDB 不能用時的 localStorage 備援
+      var ls = {};
+      try { [DEVICE_LS_KEY, ENROLL_LS_KEY].forEach(function (k) { var v = localStorage.getItem(k); if (v != null) { try { ls[k] = JSON.parse(v); } catch (e) { ls[k] = v; } } }); } catch (e2) {}
+      if (Object.keys(ls).length) txt += '\nlocalStorage fallback:\n' + JSON.stringify(qr14Summary_(ls), null, 2);
+      box.value = txt;
+    });
+  }
+  function qr14Schedule_() { clearTimeout(qr14RefreshT_); qr14RefreshT_ = setTimeout(function () { qr14Refresh_(); }, 150); }
+  function qr14HideClear_() { var c = $('qr14-idb-clear'); if (c) c.hidden = true; var b = $('qr14-idb-clear-btn'); if (b) b.disabled = false; }
+  function qr14CancelHold_() { if (qr14Timer_) { clearTimeout(qr14Timer_); qr14Timer_ = null; } qr14Start_ = null; }
+  function qr14BeginHold_(x, y) {
+    qr14CancelHold_(); qr14Moved_ = false; qr14Start_ = { x: x, y: y };
+    qr14Timer_ = setTimeout(function () {
+      qr14Timer_ = null;
+      qr14Unlock_ = true; qr14Opening_ = true;
+      try { openTestModal(); } catch (e) { qr14Unlock_ = false; }
+      qr14Opening_ = false;
+    }, QR14_HOLD_MS);
+  }
+  function qr14MoveHold_(x, y) { if (qr14Start_ && (Math.abs(x - qr14Start_.x) > 12 || Math.abs(y - qr14Start_.y) > 12)) { qr14Moved_ = true; qr14CancelHold_(); } }
+  function qr14Clear_() {
+    var btn = $('qr14-idb-clear-btn'), msg = $('qr14-idb-msg');
+    if (btn) btn.disabled = true;
+    if (msg) msg.textContent = '清除中…';
+    return clearLocalDevice().then(function () { return deleteDeviceDb(); }, function () { return deleteDeviceDb(); }).then(function () {
+      try { localStorage.removeItem(DEVICE_LS_KEY); localStorage.removeItem(ENROLL_LS_KEY); } catch (e) {}
+      return qr14Refresh_();
+    }).then(function () {
+      if (msg) msg.textContent = '已清除 IndexedDB / Cleared';
+      setTimeout(function () { qr14HideClear_(); if (msg) msg.textContent = ''; }, 2500);
+      try { setTimeout(function () { location.reload(); }, 2600); } catch (e2) {}
+    }, function () { if (btn) btn.disabled = false; if (msg) msg.textContent = '清除失敗'; });
+  }
+  function qr14Init_() {
+    var lab = $('qr14-idb-label'); if (!lab || lab.getAttribute('data-qr14')) return; lab.setAttribute('data-qr14', '1');
+    lab.addEventListener('touchstart', function (e) { var t0 = e.touches && e.touches[0]; qr14BeginHold_(t0 ? t0.clientX : 0, t0 ? t0.clientY : 0); }, { passive: true });
+    lab.addEventListener('touchmove', function (e) { var t0 = e.touches && e.touches[0]; if (t0) qr14MoveHold_(t0.clientX, t0.clientY); }, { passive: true });
+    lab.addEventListener('touchend', function () { qr14CancelHold_(); });
+    lab.addEventListener('touchcancel', function () { qr14CancelHold_(); });
+    lab.addEventListener('mousedown', function (e) { if (e.button !== 0) return; qr14BeginHold_(e.clientX, e.clientY); });
+    lab.addEventListener('mousemove', function (e) { qr14MoveHold_(e.clientX, e.clientY); });
+    lab.addEventListener('mouseup', function () { qr14CancelHold_(); });
+    lab.addEventListener('mouseleave', function () { qr14CancelHold_(); });
+    lab.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    lab.addEventListener('selectstart', function (e) { e.preventDefault(); });
+    // 攔截正常測試模式流程：只有從 IndexedDB 標籤長按開啟的密碼框，成功後改為顯示「清除 IndexedDB」，不進入測試模式。
+    var origOpen = openTestModal, origClose = closeTestModal, origSubmit = submitTestPass;
+    openTestModal = function () { if (!qr14Opening_) qr14Unlock_ = false; return origOpen.apply(this, arguments); };
+    closeTestModal = function () { qr14Unlock_ = false; return origClose.apply(this, arguments); };
+    function qr14Submit_() {
+      if (!qr14Unlock_) return origSubmit.apply(this, arguments);
+      var pass = $('test-pass').value;
+      if (!pass) return Promise.resolve();
+      $('test-msg').textContent = t('testChecking');
+      $('test-ok').disabled = true;
+      return server('unlockTestMode', { store: STORE ? STORE.id : '', passcode: pass }).then(function (res) {
+        $('test-ok').disabled = false;
+        $('test-pass').value = '';
+        if (!res || !res.ok || !res.token) { $('test-msg').textContent = (res && res.error) || ''; return; }
+        qr14Unlock_ = false;
+        origClose();
+        var c = $('qr14-idb-clear'); if (c) c.hidden = false;
+        var m = $('qr14-idb-msg'); if (m) m.textContent = '';
+        qr14Refresh_();
+      }, function (err) { $('test-ok').disabled = false; $('test-msg').textContent = (err && err.message) || ''; });
+    };
+    $('test-ok').addEventListener('click', function (e) { if (!qr14Unlock_) return; e.stopImmediatePropagation(); e.preventDefault(); qr14Submit_(); }, true);
+    $('test-pass').addEventListener('keydown', function (e) { if (!qr14Unlock_ || e.key !== 'Enter') return; e.stopImmediatePropagation(); e.preventDefault(); qr14Submit_(); }, true);
+    $('test-cancel').addEventListener('click', function () { qr14Unlock_ = false; }, true);
+    var cb = $('qr14-idb-clear-btn'); if (cb) cb.addEventListener('click', qr14Clear_);
+    // 任何 IndexedDB 寫入（綁定、儲存、清除、刪除資料庫）完成後自動更新
+    try {
+      var proto = window.IDBObjectStore && IDBObjectStore.prototype;
+      if (proto) ['put', 'add', 'delete', 'clear'].forEach(function (m) {
+        var o = proto[m]; if (typeof o !== 'function') return;
+        proto[m] = function () { qr14Schedule_(); return o.apply(this, arguments); };
+      });
+      var fp = window.IDBFactory && IDBFactory.prototype;
+      if (fp && typeof fp.deleteDatabase === 'function') { var od = fp.deleteDatabase; fp.deleteDatabase = function () { var r = od.apply(this, arguments); qr14Schedule_(); setTimeout(qr14Schedule_, 800); return r; }; }
+    } catch (e3) {}
+    window.addEventListener('pageshow', qr14Schedule_);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) qr14Schedule_(); });
+    qr14Refresh_();
+    setTimeout(qr14Refresh_, 1500);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     try { qr12WireEmpId_(); } catch (e12) {}   // c30-qr13
     bind();
+    try { qr14Init_(); } catch (e14) {}   // c30-qr14
     if (!STANDALONE) state.serverVersion = 'c16';
     tickClock(true); state.tickTimer = setInterval(function () { tickClock(false); }, 1000);
     state.env = detectEnv();
